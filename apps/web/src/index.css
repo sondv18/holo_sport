@@ -1,0 +1,169 @@
+@import 'tailwindcss';
+
+/* Màu brand-* đi theo màu chủ đạo người dùng chọn (lib/theme.ts đặt --accent-raw-* lúc chạy). */
+@theme inline {
+  --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --color-brand-50: var(--accent-50);
+  --color-brand-100: var(--accent-100);
+  --color-brand-200: var(--accent-200);
+  --color-brand-500: var(--accent-raw-500);
+  --color-brand-600: var(--accent-raw-600);
+  --color-brand-700: var(--accent-raw-700);
+  --color-brand-800: var(--accent-raw-800);
+  --color-brand-900: var(--accent-raw-900);
+  --color-menu-950: var(--menu-950);
+  --color-menu-900: var(--menu-900);
+  --color-menu-800: var(--menu-800);
+  --color-menu-700: var(--menu-700);
+}
+
+/* Giá trị mặc định (Chàm) khi chưa chạy applyTheme */
+:root {
+  --accent-raw-50: #eef2ff;
+  --accent-raw-100: #e0e7ff;
+  --accent-raw-200: #c7d2fe;
+  --accent-raw-500: #6366f1;
+  --accent-raw-600: #4f46e5;
+  --accent-raw-700: #4338ca;
+  --accent-raw-800: #3730a3;
+  --accent-raw-900: #312e81;
+  --menu-950: #1d1b4d;
+  --menu-900: #312e81;
+  --menu-800: #3730a3;
+  --menu-700: #4338ca;
+  --accent-50: var(--accent-raw-50);
+  --accent-100: var(--accent-raw-100);
+  --accent-200: var(--accent-raw-200);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  @apply bg-slate-100 text-slate-800 antialiased;
+}
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Chế độ tối (Cài đặt > Giao diện; chỉ trên màn hình, bản in luôn nền trắng) ----------
+   Đảo thang xám (slate), làm tối các nền nhạt, làm sáng chữ màu đậm. Menu dùng màu riêng (--menu-*) nên giữ nguyên. */
+@media screen {
+  [data-theme='dark'] {
+    --surface: oklch(25% 0.035 262);
+    --color-slate-50: oklch(29% 0.038 260);
+    --color-slate-100: oklch(18% 0.035 265);
+    --color-slate-200: oklch(35% 0.04 258);
+    --color-slate-300: oklch(43% 0.04 257);
+    --color-slate-400: oklch(62% 0.035 256);
+    --color-slate-500: oklch(71% 0.03 256);
+    --color-slate-600: oklch(79% 0.025 255);
+    --color-slate-700: oklch(87% 0.018 254);
+    --color-slate-800: oklch(92% 0.012 255);
+    --color-slate-900: oklch(96% 0.007 248);
+    --accent-50: color-mix(in oklab, var(--accent-raw-600) 20%, var(--surface));
+    --accent-100: color-mix(in oklab, var(--accent-raw-600) 32%, var(--surface));
+    --accent-200: color-mix(in oklab, var(--accent-raw-600) 50%, var(--surface));
+    --color-red-50: oklch(28% 0.05 25);
+    --color-red-100: oklch(33% 0.07 25);
+    --color-red-200: oklch(42% 0.09 25);
+    --color-amber-50: oklch(28% 0.05 75);
+    --color-amber-100: oklch(33% 0.07 75);
+    --color-amber-200: oklch(42% 0.09 75);
+    --color-emerald-50: oklch(28% 0.05 165);
+    --color-emerald-100: oklch(33% 0.07 165);
+    --color-emerald-200: oklch(42% 0.09 165);
+    --color-teal-50: oklch(28% 0.05 182);
+    --color-teal-100: oklch(33% 0.07 182);
+    --color-teal-200: oklch(42% 0.09 182);
+    --color-sky-50: oklch(28% 0.05 235);
+    --color-sky-100: oklch(33% 0.07 235);
+    --color-sky-200: oklch(42% 0.09 235);
+    --color-blue-50: oklch(28% 0.05 260);
+    --color-blue-100: oklch(33% 0.07 260);
+    --color-blue-200: oklch(42% 0.09 260);
+    --color-violet-50: oklch(28% 0.05 293);
+    --color-violet-100: oklch(33% 0.07 293);
+    --color-violet-200: oklch(42% 0.09 293);
+  }
+  [data-theme='dark'] .bg-white {
+    background-color: var(--surface);
+  }
+  /* Lớp phủ sau hộp thoại / menu trượt: luôn tối */
+  [data-theme='dark'] .bg-slate-900\/40 {
+    background-color: rgb(0 0 0 / 0.55);
+  }
+  [data-theme='dark'] .text-brand-700,
+  [data-theme='dark'] .text-brand-800,
+  [data-theme='dark'] .text-brand-900 {
+    color: color-mix(in oklab, var(--accent-raw-500) 55%, white);
+  }
+  [data-theme='dark'] .text-brand-600 {
+    color: color-mix(in oklab, var(--accent-raw-500) 80%, white);
+  }
+  [data-theme='dark'] .text-red-700,
+  [data-theme='dark'] .text-red-800,
+  [data-theme='dark'] .text-red-900 {
+    color: oklch(84% 0.1 25);
+  }
+  [data-theme='dark'] .text-red-600 {
+    color: oklch(74% 0.15 25);
+  }
+  [data-theme='dark'] .text-amber-700,
+  [data-theme='dark'] .text-amber-800,
+  [data-theme='dark'] .text-amber-900 {
+    color: oklch(84% 0.1 75);
+  }
+  [data-theme='dark'] .text-amber-600 {
+    color: oklch(74% 0.15 75);
+  }
+  [data-theme='dark'] .text-emerald-700,
+  [data-theme='dark'] .text-emerald-800,
+  [data-theme='dark'] .text-emerald-900 {
+    color: oklch(84% 0.1 165);
+  }
+  [data-theme='dark'] .text-emerald-600 {
+    color: oklch(74% 0.15 165);
+  }
+  [data-theme='dark'] .text-teal-700,
+  [data-theme='dark'] .text-teal-800,
+  [data-theme='dark'] .text-teal-900 {
+    color: oklch(84% 0.1 182);
+  }
+  [data-theme='dark'] .text-teal-600 {
+    color: oklch(74% 0.15 182);
+  }
+  [data-theme='dark'] .text-sky-700,
+  [data-theme='dark'] .text-sky-800,
+  [data-theme='dark'] .text-sky-900 {
+    color: oklch(84% 0.1 235);
+  }
+  [data-theme='dark'] .text-sky-600 {
+    color: oklch(74% 0.15 235);
+  }
+  [data-theme='dark'] .text-blue-700,
+  [data-theme='dark'] .text-blue-800,
+  [data-theme='dark'] .text-blue-900 {
+    color: oklch(84% 0.1 260);
+  }
+  [data-theme='dark'] .text-blue-600 {
+    color: oklch(74% 0.15 260);
+  }
+  [data-theme='dark'] .text-violet-700,
+  [data-theme='dark'] .text-violet-800,
+  [data-theme='dark'] .text-violet-900 {
+    color: oklch(84% 0.1 293);
+  }
+  [data-theme='dark'] .text-violet-600 {
+    color: oklch(74% 0.15 293);
+  }
+  [data-theme='dark'] .dark-ring-offset {
+    --tw-ring-offset-color: var(--surface);
+  }
+  [data-theme='dark'] input::placeholder,
+  [data-theme='dark'] textarea::placeholder {
+    color: oklch(55% 0.03 256);
+  }
+}

@@ -1,0 +1,483 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// HOLO Sport Launcher - .NET Framework 4.8 WinForms (C# 5, biên dịch bằng csc có sẵn trong Windows).
+// Nhiệm vụ: chạy máy chủ Node ẩn, chờ sẵn sàng, mở Microsoft Edge chế độ ứng dụng, biểu tượng khay hệ thống,
+// thoát an toàn (sao lưu trước khi tắt), tự khởi động lại máy chủ khi bị lỗi.
+// Số phiên bản: build.ps1 sinh AssemblyVersion.cs từ package.json.
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Net;
+using System.Reflection;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Windows.Forms;
+
+[assembly: AssemblyTitle("HOLO Sport")]
+[assembly: AssemblyProduct("HOLO Sport")]
+[assembly: AssemblyDescription("Quan ly quan cat toc - GPL-3.0-or-later")]
+[assembly: AssemblyCopyright("HOLO Sport contributors - GPL-3.0-or-later")]
+
+namespace SportHoloAI
+{
+    internal static class Program
+    {
+        public const string Name = "HOLO Sport";
+
+        [STAThread]
+        private static void Main(string[] args)
+        {
+            bool created;
+            using (Mutex mutex = new Mutex(true, "Local\\SportHoloAI_Launcher", out created))
+            {
+                Paths paths = Paths.Resolve();
+                if (!created)
+                {
+                    // Đã chạy: chỉ mở lại cửa sổ
+                    int port = Paths.ReadPort(paths);
+                    if (port > 0) Browser.Open(paths, port);
+                    return;
+                }
+                Application.EnableVisualStyles();
+                Application.SetCompatibleTextRenderingDefault(false);
+                LauncherContext ctx = new LauncherContext(paths);
+                Application.Run(ctx);
+                GC.KeepAlive(mutex);
+            }
+        }
+    }
+
+    internal sealed class Paths
+    {
+        public string AppDir;
+        public string NodeExe;
+        public string ServerJs;
+        public string WebDir;
+        public string DataDir;
+        public string BrowserProfile;
+        public bool Portable;
+
+        public static Paths Resolve()
+        {
+            Paths p = new Paths();
+            p.AppDir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
+            p.NodeExe = Path.Combine(p.AppDir, "runtime\\node.exe");
+            p.ServerJs = Path.Combine(p.AppDir, "server\\main.cjs");
+            p.WebDir = Path.Combine(p.AppDir, "web");
+            // Bản portable: có file portable.txt cạnh exe -> dữ liệu nằm trong thư mục ứng dụng
+            p.Portable = File.Exists(Path.Combine(p.AppDir, "portable.txt"));
+            string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            p.DataDir = p.Portable ? Path.Combine(p.AppDir, "data") : Path.Combine(local, "SportHoloAI\\data");
+            p.BrowserProfile = p.Portable ? Path.Combine(p.AppDir, "browser-profile") : Path.Combine(local, "SportHoloAI\\browser");
+            Directory.CreateDirectory(Path.Combine(p.DataDir, "logs"));
+            return p;
+        }
+
+        public static int ReadPort(Paths p)
+        {
+            try
+            {
+                return int.Parse(File.ReadAllText(Path.Combine(p.DataDir, "server.port")).Trim());
+            }
+            catch
+            {
+                return 0;
+            }
+        }
+
+        public static string ReadToken(Paths p)
+        {
+            try
+            {
+                return File.ReadAllText(Path.Combine(p.DataDir, "launcher.token")).Trim();
+            }
+            catch
+            {
+                return "";
+            }
+        }
+    }
+
+    internal static class Browser
+    {
+        public static string FindEdge()
+        {
+            string[] candidates = new string[]
+            {
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Microsoft\\Edge\\Application\\msedge.exe"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Microsoft\\Edge\\Application\\msedge.exe"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft\\Edge\\Application\\msedge.exe"),
+            };
+            foreach (string c in candidates) if (File.Exists(c)) return c;
+            try
+            {
+                using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey("SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\msedge.exe"))
+                {
+                    if (k != null)
+                    {
+                        string v = k.GetValue("") as string;
+                        if (!string.IsNullOrEmpty(v) && File.Exists(v)) return v;
+                    }
+                }
+            }
+            catch { }
+            return null;
+        }
+
+        public static Process Open(Paths p, int port)
+        {
+            string url = "http://127.0.0.1:" + port + "/";
+            string edge = FindEdge();
+            if (edge == null)
+            {
+                Process.Start(url);
+                return null;
+            }
+            List<string> a = new List<string>();
+            a.Add("--app=" + url);
+            a.Add("--user-data-dir=\"" + p.BrowserProfile + "\"");
+            a.Add("--no-first-run");
+            a.Add("--no-default-browser-check");
+            a.Add("--disable-features=Translate,msHubApps,msEdgeSidebarV2");
+            a.Add("--start-maximized");
+            ProcessStartInfo si = new ProcessStartInfo(edge, string.Join(" ", a.ToArray()));
+            si.UseShellExecute = false;
+            return Process.Start(si);
+        }
+    }
+
+    internal sealed class LauncherContext : ApplicationContext
+    {
+        private readonly Paths paths;
+        private readonly NotifyIcon tray;
+        private readonly System.Windows.Forms.Timer startTimer;
+        private Process node;
+        private int port;
+        private bool exiting;
+        private readonly List<DateTime> crashes = new List<DateTime>();
+        private StreamWriter nodeLog;
+        private readonly SynchronizationContext ui;
+        private Form splash;
+
+        public LauncherContext(Paths p)
+        {
+            paths = p;
+            ui = new WindowsFormsSynchronizationContext();
+            SynchronizationContext.SetSynchronizationContext(ui);
+            tray = new NotifyIcon();
+            tray.Icon = LoadIcon();
+            tray.Text = Program.Name;
+            tray.Visible = true;
+            ContextMenuStrip menu = new ContextMenuStrip();
+            menu.Items.Add("Mở " + Program.Name, null, delegate { OpenApp(); });
+            menu.Items.Add("Mở bằng trình duyệt", null, delegate { OpenInBrowser(); });
+            menu.Items.Add("Sao chép địa chỉ", null, delegate { CopyAddress(); });
+            menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add("Sao lưu ngay", null, delegate { BackupNow(); });
+            menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add("Mở thư mục dữ liệu", null, delegate { Process.Start("explorer.exe", "\"" + paths.DataDir + "\""); });
+            menu.Items.Add("Mở thư mục sao lưu", null, delegate { OpenBackups(); });
+            menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add("Thoát " + Program.Name, null, delegate { Exit(); });
+            tray.ContextMenuStrip = menu;
+            tray.DoubleClick += delegate { OpenApp(); };
+
+            if (!File.Exists(paths.NodeExe) || !File.Exists(paths.ServerJs))
+            {
+                MessageBox.Show("Thiếu thành phần chạy (runtime\\node.exe hoặc server\\main.cjs). Hãy cài đặt lại " + Program.Name + ".", Program.Name, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                tray.Visible = false;
+                Environment.Exit(2);
+            }
+
+            ShowSplash();
+            StartNode();
+            startTimer = new System.Windows.Forms.Timer();
+            startTimer.Interval = 300;
+            DateTime started = DateTime.Now;
+            startTimer.Tick += delegate
+            {
+                if (exiting) return;
+                int prt = Paths.ReadPort(paths);
+                if (prt > 0 && Ready(prt))
+                {
+                    startTimer.Stop();
+                    port = prt;
+                    CloseSplash();
+                    OpenApp();
+                    return;
+                }
+                if ((DateTime.Now - started).TotalSeconds > 45)
+                {
+                    startTimer.Stop();
+                    CloseSplash();
+                    MessageBox.Show("Không khởi động được máy chủ sau 45 giây.\nXem nhật ký tại:\n" + Path.Combine(paths.DataDir, "logs"), Program.Name, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            };
+            startTimer.Start();
+        }
+
+        private Icon LoadIcon()
+        {
+            try
+            {
+                return Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+            }
+            catch
+            {
+                return SystemIcons.Application;
+            }
+        }
+
+        private void ShowSplash()
+        {
+            splash = new Form();
+            splash.FormBorderStyle = FormBorderStyle.None;
+            splash.StartPosition = FormStartPosition.CenterScreen;
+            splash.Size = new Size(360, 120);
+            splash.BackColor = Color.FromArgb(79, 70, 229);
+            splash.ShowInTaskbar = true;
+            splash.Text = Program.Name;
+            splash.Icon = tray.Icon;
+            Label l = new Label();
+            l.Text = Program.Name + "\nĐang khởi động…";
+            l.ForeColor = Color.White;
+            l.Font = new Font("Segoe UI", 13f, FontStyle.Bold);
+            l.Dock = DockStyle.Fill;
+            l.TextAlign = ContentAlignment.MiddleCenter;
+            splash.Controls.Add(l);
+            splash.Show();
+        }
+
+        private void CloseSplash()
+        {
+            if (splash != null)
+            {
+                splash.Close();
+                splash.Dispose();
+                splash = null;
+            }
+        }
+
+        private void StartNode()
+        {
+            try { File.Delete(Path.Combine(paths.DataDir, "server.port")); } catch { }
+            string logPath = Path.Combine(paths.DataDir, "logs\\launcher-node.log");
+            if (nodeLog != null)
+            {
+                // Khởi động lại sau sự cố: đóng file log cũ trước khi mở lại
+                lock (nodeLog) { try { nodeLog.Dispose(); } catch { } }
+                nodeLog = null;
+            }
+            try
+            {
+                if (File.Exists(logPath) && new FileInfo(logPath).Length > 5 * 1024 * 1024) File.Delete(logPath);
+                nodeLog = new StreamWriter(logPath, true, new UTF8Encoding(false));
+                nodeLog.AutoFlush = true;
+                nodeLog.WriteLine("==== " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " start");
+            }
+            catch { nodeLog = null; }
+
+            ProcessStartInfo si = new ProcessStartInfo(paths.NodeExe, "\"" + paths.ServerJs + "\"");
+            si.UseShellExecute = false;
+            si.CreateNoWindow = true;
+            si.WindowStyle = ProcessWindowStyle.Hidden;
+            si.RedirectStandardOutput = true;
+            si.RedirectStandardError = true;
+            si.StandardOutputEncoding = Encoding.UTF8;
+            si.StandardErrorEncoding = Encoding.UTF8;
+            si.WorkingDirectory = paths.AppDir;
+            si.EnvironmentVariables["SP_DATA_DIR"] = paths.DataDir;
+            si.EnvironmentVariables["SP_WEB_DIR"] = paths.WebDir;
+            si.EnvironmentVariables["NODE_ENV"] = "production";
+            node = new Process();
+            node.StartInfo = si;
+            node.EnableRaisingEvents = true;
+            node.OutputDataReceived += OnNodeOutput;
+            node.ErrorDataReceived += OnNodeOutput;
+            node.Exited += OnNodeExited;
+            node.Start();
+            node.BeginOutputReadLine();
+            node.BeginErrorReadLine();
+        }
+
+        private void OnNodeOutput(object sender, DataReceivedEventArgs e)
+        {
+            StreamWriter w = nodeLog;
+            if (e.Data == null || w == null) return;
+            lock (w)
+            {
+                try { w.WriteLine(e.Data); } catch { }
+            }
+        }
+
+        private void OnNodeExited(object sender, EventArgs e)
+        {
+            int code = 0;
+            try { code = node.ExitCode; } catch { }
+            ui.Post(delegate
+            {
+                if (exiting) return;
+                if (code == 3)
+                {
+                    // Một máy chủ khác đang dùng cùng thư mục dữ liệu
+                    int prt = Paths.ReadPort(paths);
+                    if (prt > 0 && Ready(prt)) { port = prt; return; }
+                }
+                DateTime now = DateTime.Now;
+                crashes.RemoveAll(delegate (DateTime t) { return (now - t).TotalMinutes > 5; });
+                crashes.Add(now);
+                if (crashes.Count > 3)
+                {
+                    MessageBox.Show("Máy chủ dừng bất thường nhiều lần. Dữ liệu đã lưu vẫn an toàn.\nHãy gửi thư mục nhật ký cho người hỗ trợ:\n" + Path.Combine(paths.DataDir, "logs"), Program.Name, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+                tray.ShowBalloonTip(4000, Program.Name, "Máy chủ vừa dừng, đang tự khởi động lại…", ToolTipIcon.Warning);
+                StartNode();
+            }, null);
+        }
+
+        private static bool Ready(int prt)
+        {
+            try
+            {
+                HttpWebRequest r = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + prt + "/api/v1/health");
+                r.Timeout = 1500;
+                r.Proxy = null;
+                using (HttpWebResponse res = (HttpWebResponse)r.GetResponse())
+                {
+                    return res.StatusCode == HttpStatusCode.OK;
+                }
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private string Call(string path, int timeoutMs)
+        {
+            HttpWebRequest r = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + port + "/api/v1/launcher/" + path);
+            r.Method = "POST";
+            r.Timeout = timeoutMs;
+            r.Proxy = null;
+            r.Headers["X-Launcher-Token"] = Paths.ReadToken(paths);
+            r.ContentType = "application/json";
+            byte[] body = Encoding.UTF8.GetBytes("{}");
+            r.ContentLength = body.Length;
+            using (Stream s = r.GetRequestStream()) s.Write(body, 0, body.Length);
+            using (HttpWebResponse res = (HttpWebResponse)r.GetResponse())
+            using (StreamReader sr = new StreamReader(res.GetResponseStream(), Encoding.UTF8))
+            {
+                return sr.ReadToEnd();
+            }
+        }
+
+        private bool Starting()
+        {
+            if (port > 0) return false;
+            tray.ShowBalloonTip(2000, Program.Name, "Đang khởi động, vui lòng chờ…", ToolTipIcon.Info);
+            return true;
+        }
+
+        private void OpenApp()
+        {
+            if (Starting()) return;
+            try
+            {
+                Browser.Open(paths, port);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Không mở được trình duyệt: " + ex.Message, Program.Name, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private string Address()
+        {
+            return "http://127.0.0.1:" + port + "/";
+        }
+
+        // Mở trong trình duyệt mặc định (Chrome, Edge…). Chỉ dùng được trên chính máy này.
+        private void OpenInBrowser()
+        {
+            if (Starting()) return;
+            try
+            {
+                ProcessStartInfo si = new ProcessStartInfo(Address());
+                si.UseShellExecute = true;
+                Process.Start(si);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Không mở được trình duyệt: " + ex.Message + "\nHãy mở trình duyệt và gõ địa chỉ:\n" + Address(), Program.Name, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void CopyAddress()
+        {
+            if (Starting()) return;
+            try
+            {
+                Clipboard.SetText(Address());
+                tray.ShowBalloonTip(3000, Program.Name, "Đã sao chép " + Address() + "\nDán vào thanh địa chỉ của trình duyệt trên máy này.", ToolTipIcon.Info);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Không sao chép được: " + ex.Message + "\nĐịa chỉ: " + Address(), Program.Name, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private void OpenBackups()
+        {
+            string dir = Path.Combine(paths.DataDir, "backups");
+            Directory.CreateDirectory(dir);
+            Process.Start("explorer.exe", "\"" + dir + "\"");
+        }
+
+        private void BackupNow()
+        {
+            if (Starting()) return;
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                string msg;
+                ToolTipIcon icon = ToolTipIcon.Info;
+                try
+                {
+                    string r = Call("backup", 120000);
+                    Match m = Regex.Match(r, "\"file\":\"([^\"]+)\"");
+                    msg = m.Success ? "Đã sao lưu: " + m.Groups[1].Value : "Chưa có dữ liệu để sao lưu (chưa tạo tài khoản chủ).";
+                }
+                catch (Exception ex)
+                {
+                    msg = "Sao lưu lỗi: " + ex.Message;
+                    icon = ToolTipIcon.Error;
+                }
+                ui.Post(delegate { tray.ShowBalloonTip(4000, Program.Name, msg, icon); }, null);
+            });
+        }
+
+        private void Exit()
+        {
+            if (exiting) return;
+            if (port > 0)
+            {
+                string text = "Thoát " + Program.Name + "? Dữ liệu sẽ được sao lưu trước khi tắt.";
+                if (MessageBox.Show(text, "Thoát " + Program.Name, MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+            }
+            exiting = true;
+            tray.ShowBalloonTip(2000, Program.Name, "Đang sao lưu và tắt…", ToolTipIcon.Info);
+            try { if (port > 0) Call("shutdown", 90000); } catch { }
+            try
+            {
+                if (node != null && !node.HasExited && !node.WaitForExit(15000)) node.Kill();
+            }
+            catch { }
+            try { if (nodeLog != null) nodeLog.Dispose(); } catch { }
+            tray.Visible = false;
+            tray.Dispose();
+            ExitThread();
+        }
+    }
+}

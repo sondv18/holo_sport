@@ -1,0 +1,13 @@
+*.db
+*.db-shm
+*.db-wal
+*.log
+.devdata/
+.tools/
+.vite/
+coverage/
+data/
+dist/
+node_modules/
+release/
+launcher/bin/

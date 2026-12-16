@@ -1,0 +1,14 @@
+**/node_modules
+**/dist
+.git
+.github
+.tools
+.devdata
+release
+data
+deploy
+docs
+tests
+*.db
+*.log
+.env

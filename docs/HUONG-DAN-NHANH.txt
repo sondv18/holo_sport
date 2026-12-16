@@ -1,0 +1,38 @@
+HOLO Sport - HƯỚNG DẪN NHANH (bản chạy trên máy Windows)
+==========================================================
+
+1. KHỞI ĐỘNG
+   - Bấm biểu tượng "HOLO Sport" trên màn hình. Cửa sổ ứng dụng tự mở.
+   - Biểu tượng nhỏ ở khay hệ thống (góc phải thanh tác vụ): bấm đúp để mở lại
+     cửa sổ; chuột phải để Sao lưu ngay / Mở thư mục dữ liệu / Thoát.
+   - Muốn dùng Chrome: chuột phải biểu tượng khay > Mở bằng trình duyệt (hoặc
+     Sao chép địa chỉ rồi dán vào trình duyệt). Chỉ mở được trên chính máy này;
+     điện thoại, máy tính bảng ở sân cùng dùng thì bật truy cập qua Wi-Fi
+     (mạng LAN), hoặc cài bản máy chủ (VPS), xem docs/04-cai-dat-vps.md.
+   - Lần đầu: tạo tài khoản chủ sân.
+
+2. BẮT ĐẦU
+   - Cài đặt > Thông tin cơ sở: tên cơ sở, địa chỉ, số điện thoại.
+   - Nhân viên: tạo tài khoản cho quản lý, lễ tân, nhân viên sân, quầy nước.
+   - Dùng thử nhanh: Cài đặt > Dữ liệu & sao lưu > Tạo dữ liệu mẫu.
+   - Sân & bảng giá: khai báo bảng giá giờ (ngày thường, cao điểm, cuối
+     tuần, tối thiểu, làm tròn), loại sân, cụm sân và các sân.
+   - Cài đặt > Chính sách đặt sân: % cọc, thời gian giữ chỗ, hủy miễn phí,
+     hoàn cọc khi hủy muộn / không đến, ân hạn vượt giờ.
+   - Nước & dụng cụ: nước uống, đồ cho thuê (vợt, bóng, áo bib), dịch vụ.
+   - Ca thu ngân: mở ca trước khi thu cọc / thanh toán; cuối ca đếm tiền
+     mặt và đóng ca để đối soát.
+   - Vận hành: Lịch sân > bấm ô trống để đặt sân > thu cọc > khách đến bấm
+     Nhận sân > gọi nước, thuê vợt, gia hạn > Thanh toán. Khách vãng lai:
+     Sân đang chơi > bấm sân trống để mở sân ngay.
+
+3. DỮ LIỆU & SAO LƯU
+   - Dữ liệu nằm ở %LOCALAPPDATA%\SportHoloAI\data (bản portable: thư mục
+     data cạnh SportHoloAI.exe).
+   - Tự sao lưu mỗi ngày và mỗi lần thoát, vào thư mục data\backups.
+   - Khi chuyển sang máy khác: chép nguyên thư mục data (gồm cả file secret.key).
+
+4. GỠ CÀI ĐẶT
+   - Bộ cài hỏi có xóa dữ liệu không. Chọn Không nếu sẽ cài lại.
+
+Mã nguồn và giấy phép: GPL-3.0-or-later, xem LICENSE.txt và README.
