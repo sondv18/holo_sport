@@ -2,7 +2,7 @@
 // LỊCH SÂN: lưới sân × khung giờ trong ngày (giờ mở → đóng cửa, bước theo chính sách). Bấm ô trống để đặt
 // sân (báo giá + kiểm trùng tức thời), bấm lượt đặt để thu cọc / xác nhận / nhận sân / đổi giờ / đổi sân /
 // gia hạn / hủy / không đến. Đặt định kỳ hàng tuần và khóa sân bảo trì ở thanh trên. (BR-B.., BR-X..)
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarClock, ChevronLeft, ChevronRight, Repeat, Wrench } from 'lucide-react';
@@ -71,6 +71,17 @@ export default function Schedule() {
   const slotMs = (cal?.slotMinutes ?? 30) * 60_000;
   const x = (ms: number) => ((Math.max(cal!.from, Math.min(cal!.to, ms)) - cal!.from) / slotMs) * SLOT_W;
 
+  // Mở lịch hôm nay: cuộn ngang để giờ hiện tại nằm khoảng giữa khung nhìn (không phải kéo tìm giờ đang chơi).
+  const gridRef = useRef<HTMLDivElement>(null);
+  const loaded = !!cal && cal.courts.length > 0;
+  useEffect(() => {
+    const el = gridRef.current;
+    if (!loaded || !el || !cal || now < cal.from || now > cal.to) return;
+    el.scrollLeft = Math.max(0, x(now) - (el.clientWidth - 160) * 0.35);
+    // chỉ khi đổi ngày / tải xong lần đầu, không giật mỗi lần đồng hồ nhích
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [day, loaded]);
+
   return (
     <div className="space-y-4">
       <PageHeader
@@ -113,7 +124,7 @@ export default function Schedule() {
       ) : cal.courts.length === 0 ? (
         <Empty title={t('Chưa có sân')}>{t('Vào Sân & bảng giá để khai báo, hoặc tạo dữ liệu mẫu ở Cài đặt.')}</Empty>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <div ref={gridRef} className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
           <div style={{ width: 160 + slots * SLOT_W }}>
             {/* đầu cột giờ */}
             <div className="sticky top-0 z-10 flex border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
