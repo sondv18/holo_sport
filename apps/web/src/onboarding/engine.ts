@@ -9,7 +9,7 @@
 import { driver, type Driver } from 'driver.js';
 import type { TourDef, TourStep } from './types.ts';
 import { findTarget, isDesktop, waitForTarget } from './dom.ts';
-import { nextPos, prevPos, routeAt, routeMatches, stepCounter, stepsForDevice, type PlanPos } from './registry.ts';
+import { nextPos, prevPos, routeAt, routeMatches, segmentForRoute, stepCounter, stepsForDevice, type PlanPos } from './registry.ts';
 import { ot } from './i18n.ts';
 
 export interface Plan {
@@ -110,6 +110,12 @@ export class TourEngine {
       this.emit();
       let first: PlanPos | null = plan.start ?? { seg: 0, step: 0 };
       if (!this.steps[first.seg]?.[first.step]) first = nextPos(this.lens(), { seg: first.seg, step: -1 });
+      // Bắt đầu giữa màn (nút ❓ ở màn chi tiết): các bước trước đó thuộc màn khác không tính vào "Bước x/y" (HOLO Eat)
+      if (first && first.step > 0) {
+        const fs = this.steps[first.seg]!;
+        const r0 = routeAt(plan.segments[first.seg]!, fs, first.step);
+        for (let k = 0; k < first.step; k++) if (routeAt(plan.segments[first.seg]!, fs, k) !== r0) this.excluded[first.seg]!.add(k);
+      }
       void this.go(first, 1);
       return true;
     } catch (e) {
@@ -177,8 +183,12 @@ export class TourEngine {
   private probe(seg: number, route: string | undefined) {
     const tour = this.plan!.segments[seg]!;
     const steps = this.steps[seg]!;
+    const path = this.deps.getPath();
     steps.forEach((s, i) => {
-      if (s.optional && s.target && routeAt(tour, steps, i) === route && !findTarget(s.target)) this.excluded[seg]!.add(i);
+      const r = routeAt(tour, steps, i);
+      if (s.optional && s.target && r === route && !findTarget(s.target)) this.excluded[seg]!.add(i);
+      // Bước ở màn chi tiết chưa mở (route kết thúc '/'): chưa tính, nút ghi đúng "Tiếp: <màn kế> →" / "Xong" (HOLO Eat)
+      else if (r && r.length > 1 && r !== route && r.endsWith('/') && !routeMatches(r, path)) this.excluded[seg]!.add(i);
     });
   }
 
@@ -205,7 +215,18 @@ export class TourEngine {
         const step = steps[at.step]!;
         const entering = !this.pos || this.pos.seg !== at.seg;
         const route = routeAt(tour, steps, at.step);
-        if (route && !routeMatches(route, this.deps.getPath())) {
+        // Vào màn mới mà đường dẫn hiện tại thuộc màn khác của hành trình thì vẫn chuyển trang:
+        // khớp theo tiền tố nên '/rentals' cũng khớp '/rentals/new' (holo_carrental: màn Tạo đơn thuê đứng trước).
+        const path = this.deps.getPath();
+        const elsewhere = entering && plan.segments.length > 1 && segmentForRoute(plan.segments, path) !== at.seg;
+        // Màn chi tiết (đường dẫn kết thúc bằng '/', trừ '/' gốc; vd. '/order/' của một bàn): không tự mở được vì cần một bản ghi cụ thể.
+        // Người dùng chưa mở bản ghi (bấm "Tiếp" thay vì bấm vào bản ghi) thì bỏ qua bước, không chuyển trang (holo_eat).
+        if (route && route.length > 1 && route.endsWith('/') && !routeMatches(route, path)) {
+          this.excluded[at.seg]!.add(at.step);
+          cur = dir > 0 ? nextPos(this.lens(), at) : prevPos(this.lens(), at);
+          continue;
+        }
+        if (route && (!routeMatches(route, path) || elsewhere)) {
           this.deps.navigate(route);
           // Chờ màn mới vẽ xong, tránh bắt nhầm phần tử cùng tên còn ở màn cũ
           await this.settleRoute(route, ctrl.signal);
@@ -256,6 +277,12 @@ export class TourEngine {
     this.pos = at;
     const tour = plan.segments[at.seg]!;
     this.excluded[at.seg]!.delete(at.step);
+    // Đã vào màn chi tiết (vd. người dùng vừa bấm vào bàn): các bước sau ở màn này tính lại vào "Bước x/y" (HOLO Eat)
+    const here = this.deps.getPath();
+    this.steps[at.seg]!.forEach((_, i) => {
+      const r = routeAt(tour, this.steps[at.seg]!, i);
+      if (i > at.step && r && r.length > 1 && r.endsWith('/') && routeMatches(r, here)) this.excluded[at.seg]!.delete(i);
+    });
     if (!again) this.shownTours.add(tour.id);
     const lens = this.lens();
     const nx = this.nextShown(at);
