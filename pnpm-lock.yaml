@@ -20,6 +20,9 @@ importers:
       globals:
         specifier: ^16.5.0
         version: 16.5.0
+      playwright-core:
+        specifier: ^1.66.1
+        version: 1.66.1
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -69,6 +72,9 @@ importers:
       '@tanstack/react-query':
         specifier: ^5.90.0
         version: 5.108.7(@types/react@19.3.4)(react@19.3.1)
+      driver.js:
+        specifier: ^1.14.0
+        version: 1.14.0
       lucide-react:
         specifier: ^0.540.0
         version: 0.540.0(react@19.3.1)
@@ -93,7 +99,10 @@ importers:
     devDependencies:
       '@tailwindcss/vite':
         specifier: ^4.1.0
-        version: 4.3.5(vite@7.3.8(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.16))
+        version: 4.3.5(vite@7.3.8(@types/node@24.19.5)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.16))
+      '@types/node':
+        specifier: ^24.19.5
+        version: 24.19.5
       '@types/qrcode':
         specifier: ^1.5.5
         version: 1.5.6
@@ -105,13 +114,13 @@ importers:
         version: 19.3.0(@types/react@19.3.4)
       '@vitejs/plugin-react':
         specifier: ^5.0.0
-        version: 5.2.0(vite@7.3.8(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.16))
+        version: 5.2.0(vite@7.3.8(@types/node@24.19.5)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.16))
       tailwindcss:
         specifier: ^4.1.0
         version: 4.3.5
       vite:
         specifier: ^7.1.0
-        version: 7.3.8(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.16)
+        version: 7.3.8(@types/node@24.19.5)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.16)
 
   packages/shared:
     dependencies:
@@ -1318,6 +1327,9 @@ packages:
   dijkstrajs@1.0.3:
     resolution: {integrity: sha512-qiSlmBq9+BCdCA/L46dw8Uy93mloxsPSbwnm5yrKn2vMPiy8KyAskTF6zuV/j5BMsmOGZDPs7KjU+mjb670kfA==}
 
+  driver.js@1.14.0:
+    resolution: {integrity: sha512-BnCFuNU8QO2rrYiDra43Ortx6D6chqMvEMF1q3fWQfsC3xNyCX4T1P1vZDTXTxGdtcXh2v5r11hxSpNLF3DJVw==}
+
   dunder-proto@1.0.1:
     resolution: {integrity: sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A==}
     engines: {node: '>= 0.4'}
@@ -2155,6 +2167,11 @@ packages:
 
   pino@10.4.0:
     resolution: {integrity: sha512-bk1ZMTwG/Vymx+zPoa28MhNzucFvXJWp3csrSuxuHPSMeUettaCoQ5Jvg07mtC4JGNpcfTwz41oVCnNgBK9+vA==}
+    hasBin: true
+
+  playwright-core@1.66.1:
+    resolution: {integrity: sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg==}
+    engines: {node: '>=20'}
     hasBin: true
 
   pngjs@5.0.0:
@@ -3307,12 +3324,12 @@ snapshots:
       '@tailwindcss/oxide-win32-arm64-msvc': 4.3.5
       '@tailwindcss/oxide-win32-x64-msvc': 4.3.5
 
-  '@tailwindcss/vite@4.3.5(vite@7.3.8(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.16))':
+  '@tailwindcss/vite@4.3.5(vite@7.3.8(@types/node@24.19.5)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.16))':
     dependencies:
       '@tailwindcss/node': 4.3.5
       '@tailwindcss/oxide': 4.3.5
       tailwindcss: 4.3.5
-      vite: 7.3.8(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.16)
+      vite: 7.3.8(@types/node@24.19.5)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.16)
 
   '@tanstack/query-core@5.108.7': {}
 
@@ -3477,7 +3494,7 @@ snapshots:
       '@typescript-eslint/types': 8.76.0
       eslint-visitor-keys: 5.0.1
 
-  '@vitejs/plugin-react@5.2.0(vite@7.3.8(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.16))':
+  '@vitejs/plugin-react@5.2.0(vite@7.3.8(@types/node@24.19.5)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.16))':
     dependencies:
       '@babel/core': 7.29.19
       '@babel/plugin-transform-react-jsx-self': 7.29.7(@babel/core@7.29.19)
@@ -3485,7 +3502,7 @@ snapshots:
       '@rolldown/pluginutils': 1.0.0-rc.3
       '@types/babel__core': 7.20.5
       react-refresh: 0.18.0
-      vite: 7.3.8(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.16)
+      vite: 7.3.8(@types/node@24.19.5)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.16)
     transitivePeerDependencies:
       - supports-color
 
@@ -3816,6 +3833,8 @@ snapshots:
   detect-libc@2.1.2: {}
 
   dijkstrajs@1.0.3: {}
+
+  driver.js@1.14.0: {}
 
   dunder-proto@1.0.1:
     dependencies:
@@ -4767,6 +4786,8 @@ snapshots:
       sonic-boom: 4.2.1
       thread-stream: 4.2.1
 
+  playwright-core@1.66.1: {}
+
   pngjs@5.0.0: {}
 
   possible-typed-array-names@1.1.0: {}
@@ -5237,6 +5258,21 @@ snapshots:
   util-deprecate@1.0.2: {}
 
   uuid@8.3.2: {}
+
+  vite@7.3.8(@types/node@24.19.5)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.16):
+    dependencies:
+      esbuild: 0.28.2
+      fdir: 6.5.0(picomatch@4.0.7)
+      picomatch: 4.0.7
+      postcss: 8.5.35
+      rollup: 4.71.0
+      tinyglobby: 0.2.17
+    optionalDependencies:
+      '@types/node': 24.19.5
+      fsevents: 2.3.3
+      jiti: 2.7.0
+      lightningcss: 1.33.0
+      tsx: 4.23.16
 
   vite@7.3.8(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.16):
     dependencies:

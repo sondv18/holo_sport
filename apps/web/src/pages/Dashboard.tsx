@@ -7,6 +7,7 @@ import { t } from '../lib/i18n.ts';
 import { fmtNum, fmtVnd } from '../lib/format.ts';
 import { useApp } from '../lib/store.ts';
 import { Card, Empty, Loading, PageHeader } from '../components/ui.tsx';
+import { OnboardingChecklist } from '../onboarding/index.ts';
 
 export default function Dashboard() {
   const me = useApp((s) => s.me)!;
@@ -17,6 +18,7 @@ export default function Dashboard() {
   return (
     <div className="space-y-4">
       <PageHeader title={shop.data?.name ?? 'HOLO Sport'} subtitle={`${me.fullName} · ${t(ROLE_LABELS[me.role])}`} />
+      <OnboardingChecklist />
       {!d ? (
         <Loading />
       ) : (

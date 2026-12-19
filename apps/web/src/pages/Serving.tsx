@@ -22,13 +22,13 @@ export default function Serving() {
   const station = (s: string) => t(STATION_LABELS[s] ?? s);
   return (
     <div>
-      <PageHeader title={t('Ra đồ')} subtitle={q.data ? t('{n} món sẵn sàng mang ra', { n: q.data.reduce((s, x) => s + x.readyQty, 0) }) : ''} />
+      <div data-tour="serving-header"><PageHeader title={t('Ra đồ')} subtitle={q.data ? t('{n} món sẵn sàng mang ra', { n: q.data.reduce((s, x) => s + x.readyQty, 0) }) : ''} /></div>
       {!q.data ? (
         <Loading />
       ) : q.data.length === 0 ? (
         <Empty title={t('Chưa có món nào chờ mang ra')} />
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div data-tour="serving-list" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {q.data.map((it) => (
             <div key={it.orderItemId} className="rounded-xl border border-sky-200 bg-sky-50/50 p-3">
               <div className="flex items-start justify-between gap-2">

@@ -19,6 +19,7 @@ export default function Bookings() {
       <PageHeader title={t('Đặt sân')} />
       <div className="mb-4">
         <Tabs
+          tour="bookings-tabs"
           value={tab}
           onChange={setTab}
           items={[
@@ -42,7 +43,7 @@ function List() {
   const list = useQuery({ queryKey: ['bookings', qs], queryFn: () => api.get<BookingDto[]>(`/bookings?${qs}`) });
   const exp = useMutation({ mutationFn: () => download(`/bookings/export?${qs}`, `lich-dat-san_${from}_${to}.xlsx`), onError: (e) => toast(errMsg(e), 'error') });
   return (
-    <Card>
+    <Card tour="bookings-list">
       <div className="mb-3 flex flex-wrap gap-2">
         <Input placeholder={t('Mã, khách, điện thoại, sân…')} value={q} onChange={(e) => setQ(e.target.value)} className="w-60" />
         <div className="w-40"><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></div>

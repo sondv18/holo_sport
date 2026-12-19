@@ -33,7 +33,7 @@ export default function Debts() {
   return (
     <div>
       <PageHeader title={t('Công nợ')} subtitle={list.data ? t('{n} khoản · còn phải thu {v}', { n: list.data.filter((d) => d.remaining > 0).length, v: fmtVnd(total) }) : undefined} actions={<Switch checked={all} onChange={setAll} label={t('Hiện cả khoản đã thu đủ')} />} />
-      <Card>
+      <Card tour="debts-list">
         {!list.data ? (
           <Loading />
         ) : list.data.length === 0 ? (

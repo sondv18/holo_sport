@@ -29,7 +29,7 @@ export default function Shifts() {
     <div className="space-y-4">
       <PageHeader title={t('Ca thu ngân')} />
       {can('shift.own') && (
-        <Card title={t('Ca của tôi')}>
+        <Card tour="shifts-mine" title={t('Ca của tôi')}>
           {!cur.data ? <Loading /> : my ? <ShiftBox s={my} onClose={() => setClosing(my)} /> : (
             <div className="flex flex-wrap items-end gap-3">
               <Field label={t('Tiền mặt đầu ca')}><Input type="number" min={0} step={10000} value={opening} onChange={(e) => setOpening(Math.max(0, Number(e.target.value)))} /></Field>
@@ -38,7 +38,7 @@ export default function Shifts() {
           )}
         </Card>
       )}
-      <Card title={t('Lịch sử ca')} actions={<><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" /><Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="w-40" /></>}>
+      <Card tour="shifts-history" title={t('Lịch sử ca')} actions={<><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" /><Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="w-40" /></>}>
         {!list.data ? <Loading /> : list.data.length === 0 ? <Empty title={t('Không có ca')} /> : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">

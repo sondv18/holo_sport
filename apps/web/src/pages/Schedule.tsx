@@ -85,6 +85,7 @@ export default function Schedule() {
   return (
     <div className="space-y-4">
       <PageHeader
+        tour="schedule-header"
         title={t('Lịch sân')}
         subtitle={<Legend />}
         actions={
@@ -102,7 +103,7 @@ export default function Schedule() {
           </>
         }
       />
-      <div className="flex flex-wrap items-center gap-2">
+      <div data-tour="schedule-date" className="flex flex-wrap items-center gap-2">
         <Button variant="outline" size="sm" onClick={() => setDay(addDays(day, -1))} aria-label={t('Ngày trước')}>
           <ChevronLeft size={16} />
         </Button>
@@ -124,7 +125,7 @@ export default function Schedule() {
       ) : cal.courts.length === 0 ? (
         <Empty title={t('Chưa có sân')}>{t('Vào Sân & bảng giá để khai báo, hoặc tạo dữ liệu mẫu ở Cài đặt.')}</Empty>
       ) : (
-        <div ref={gridRef} className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <div ref={gridRef} data-tour="schedule-grid" className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
           <div style={{ width: 160 + slots * SLOT_W }}>
             {/* đầu cột giờ */}
             <div className="sticky top-0 z-10 flex border-b border-slate-200 bg-slate-50 text-xs text-slate-500">

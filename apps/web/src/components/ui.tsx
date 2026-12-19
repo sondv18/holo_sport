@@ -68,9 +68,10 @@ export function Field({ label, children, hint, className }: { label: ReactNode; 
   );
 }
 
-export function Card({ children, className, title, actions }: { children: ReactNode; className?: string; title?: ReactNode; actions?: ReactNode }) {
+/** tour: tên data-tour cho module Hướng dẫn (apps/web/src/onboarding). */
+export function Card({ children, className, title, actions, tour }: { children: ReactNode; className?: string; title?: ReactNode; actions?: ReactNode; tour?: string }) {
   return (
-    <section className={cx('rounded-xl border border-slate-200 bg-white shadow-sm', className)}>
+    <section data-tour={tour} className={cx('rounded-xl border border-slate-200 bg-white shadow-sm', className)}>
       {(title || actions) && (
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
           <h2 className="font-semibold text-slate-900">{title}</h2>
@@ -82,9 +83,9 @@ export function Card({ children, className, title, actions }: { children: ReactN
   );
 }
 
-export function PageHeader({ title, subtitle, actions, back }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; back?: ReactNode }) {
+export function PageHeader({ title, subtitle, actions, back, tour }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; back?: ReactNode; tour?: string }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div data-tour={tour} className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
         {back && <div className="mb-1 text-sm">{back}</div>}
         <h1 className="truncate text-2xl font-bold text-slate-900">{title}</h1>
@@ -154,9 +155,9 @@ export function Badge({ color = 'slate', children, className }: { color?: string
 }
 
 
-export function Tabs<T extends string>({ value, onChange, items }: { value: T; onChange: (v: T) => void; items: { id: T; label: ReactNode }[] }) {
+export function Tabs<T extends string>({ value, onChange, items, tour }: { value: T; onChange: (v: T) => void; items: { id: T; label: ReactNode }[]; tour?: string }) {
   return (
-    <div className="mb-4 flex gap-1 overflow-x-auto overflow-y-hidden border-b [scrollbar-width:none] border-slate-200">
+    <div data-tour={tour} className="mb-4 flex gap-1 overflow-x-auto overflow-y-hidden border-b [scrollbar-width:none] border-slate-200">
       {items.map((it) => (
         <button
           key={it.id}

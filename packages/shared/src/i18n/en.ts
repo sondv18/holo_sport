@@ -1112,4 +1112,7 @@ export const EN: Record<string, string> = {
   'Chủ sân': 'Owner',
   'Lễ tân thu ngân': 'Front desk / cashier',
   'Nhân viên sân': 'Court staff',
+
+  // Module Hướng dẫn
+  'Hướng dẫn': 'Guide',
 };

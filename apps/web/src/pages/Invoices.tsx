@@ -24,8 +24,8 @@ export default function Invoices() {
   return (
     <div>
       <PageHeader title={t('Hóa đơn')} subtitle={list.data ? t('{n} chứng từ · tổng {v}', { n: list.data.length, v: fmtVnd(total) }) : undefined} />
-      <Card>
-        <div className="mb-3 flex flex-wrap gap-2">
+      <Card tour="invoices-list">
+        <div data-tour="invoices-filter" className="mb-3 flex flex-wrap gap-2">
           <Input placeholder={t('Mã, sân, khách, điện thoại…')} value={q} onChange={(e) => setQ(e.target.value)} className="w-56" />
           <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" />
           <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="w-40" />

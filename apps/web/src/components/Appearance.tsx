@@ -43,7 +43,7 @@ export function Appearance() {
   ];
 
   return (
-    <div className="space-y-4">
+    <div data-tour="settings-appearance" className="space-y-4">
       <Card title={t('Ngôn ngữ')}>
         <div className="grid max-w-md grid-cols-2 gap-2">
           {LANGS.map((l) => (

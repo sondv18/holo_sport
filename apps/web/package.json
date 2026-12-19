@@ -12,6 +12,7 @@
   "dependencies": {
     "@sport/shared": "workspace:*",
     "@tanstack/react-query": "^5.90.0",
+    "driver.js": "^1.14.0",
     "qrcode": "^1.5.4",
     "lucide-react": "^0.540.0",
     "react": "^19.2.0",
@@ -22,6 +23,7 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.0",
+    "@types/node": "^24.19.5",
     "@types/qrcode": "^1.5.5",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",

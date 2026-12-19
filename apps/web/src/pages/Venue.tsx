@@ -19,6 +19,7 @@ export default function Venue() {
     <div>
       <PageHeader title={t('Sân & bảng giá')} />
       <Tabs
+        tour="venue-tabs"
         value={tab}
         onChange={setTab}
         items={[
@@ -120,7 +121,7 @@ function Rates() {
   });
   const setBand = (i: number, patch: Partial<RateBandDto>) => f && setF({ ...f, bands: f.bands.map((b, j) => (j === i ? { ...b, ...patch } : b)) });
   return (
-    <Card title={t('Bảng giá giờ')} actions={<Button size="sm" onClick={() => setF(emptyPlan())}><Plus size={16} /> {t('Thêm bảng giá')}</Button>}>
+    <Card tour="venue-rates" title={t('Bảng giá giờ')} actions={<Button size="sm" onClick={() => setF(emptyPlan())}><Plus size={16} /> {t('Thêm bảng giá')}</Button>}>
       <p className="mb-3 text-sm text-slate-500">{t('Đổi bảng giá chỉ áp cho các đoạn chơi bắt đầu sau khi lưu; sân đang chơi giữ giá đã chốt lúc mở.')}</p>
       {!q.data ? <Loading /> : q.data.length === 0 ? <Empty title={t('Chưa có bảng giá')} /> : (
         <div className="grid gap-3 md:grid-cols-2">
@@ -279,7 +280,7 @@ function Tables() {
   const firstArea = areas.data?.[0]?.id ?? '';
   const firstType = types.data?.[0]?.id ?? '';
   return (
-    <Card title={t('Danh sách sân')} actions={<Button size="sm" disabled={!firstArea || !firstType} onClick={() => setF({ id: null, areaId: firstArea, typeId: firstType, name: '', sort: 0, active: true })}><Plus size={16} /> {t('Thêm sân')}</Button>}>
+    <Card tour="venue-courts" title={t('Danh sách sân')} actions={<Button size="sm" disabled={!firstArea || !firstType} onClick={() => setF({ id: null, areaId: firstArea, typeId: firstType, name: '', sort: 0, active: true })}><Plus size={16} /> {t('Thêm sân')}</Button>}>
       {!q.data || !areas.data || !types.data ? <Loading /> : !firstArea || !firstType ? <Empty title={t('Hãy tạo cụm sân và loại sân trước')} /> : q.data.length === 0 ? <Empty title={t('Chưa có sân')} /> : (
         <div className="overflow-hidden rounded-lg border border-slate-200">
           <table className="w-full text-sm">
