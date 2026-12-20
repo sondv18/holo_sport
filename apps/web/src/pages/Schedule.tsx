@@ -26,7 +26,7 @@ import {
 import { api, ApiError, errMsg } from '../lib/api.ts';
 import { useStableKey } from '../lib/live.ts';
 import { t } from '../lib/i18n.ts';
-import { fmtDate, fmtDateTime, fmtVnd, todayIso } from '../lib/format.ts';
+import { fmtDate, fmtDateTime, fmtVnd, isoDayLocal, todayIso } from '../lib/format.ts';
 import { useTick, serverNow } from '../lib/clock.ts';
 import { toast, useApp } from '../lib/store.ts';
 import { Badge, Button, Empty, Field, Input, Loading, Modal, PageHeader, Select, Switch, Textarea, cx } from '../components/ui.tsx';
@@ -523,7 +523,7 @@ function ActionForm({ act, b, cal, pending, onRun }: { act: Action; b: BookingDt
   const [tableId, setTableId] = useState(b.tableId);
   const [kind, setKind] = useState<'customer' | 'venue'>('customer');
   const [mins, setMins] = useState(slot);
-  const [date, setDate] = useState(() => new Date(b.start).toISOString().slice(0, 10));
+  const [date, setDate] = useState(() => isoDayLocal(b.start));
   const [startHHMM, setStartHHMM] = useState(() => hhmmLocal(b.start));
   const [dur, setDur] = useState(Math.round((b.end - b.start) / 60_000));
   const newStart = useMemo(() => {

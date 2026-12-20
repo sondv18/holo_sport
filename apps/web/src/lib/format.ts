@@ -36,10 +36,15 @@ export function fmtAgo(ms: number): string {
   return fmtDateTime(ms);
 }
 
+/** Ngày theo giờ máy, dạng yyyy-mm-dd (không dùng toISOString: đó là ngày UTC, lệch 1 ngày trước 7:00 giờ VN). */
+export function isoDayLocal(ms: number): string {
+  const d = new Date(ms);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 /** Ngày hôm nay theo giờ máy, dạng yyyy-mm-dd. */
 export function todayIso(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return isoDayLocal(Date.now());
 }
 
 export function monthStartMs(): number {
