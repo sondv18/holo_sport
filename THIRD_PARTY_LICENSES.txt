@@ -1,5 +1,5 @@
-HOLO Salon - giấy phép của các thành phần bên thứ ba đi kèm bản phát hành
-HOLO Salon phát hành theo GPL-3.0-or-later. Các thành phần dưới đây giữ giấy phép riêng của chúng.
+HOLO Sport - giấy phép của các thành phần bên thứ ba đi kèm bản phát hành
+HOLO Sport phát hành theo GPL-3.0-or-later. Các thành phần dưới đây giữ giấy phép riêng của chúng.
 
 Node.js runtime: MIT và các giấy phép đi kèm - xem runtime/LICENSE
 

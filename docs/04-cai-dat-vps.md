@@ -5,7 +5,7 @@ Chạy HOLO Sport trên một máy chủ riêng có tên miền, HTTPS tự đ�
 ## Cần chuẩn bị
 
 - VPS Ubuntu 22.04/24.04 hoặc Debian 12, tối thiểu 1 CPU, 1 GB RAM, 10 GB ổ đĩa.
-- Một tên miền (vd. `salon.quan.vn`) đã trỏ bản ghi **A** về IP của VPS.
+- Một tên miền (vd. `quan.example.vn`) đã trỏ bản ghi **A** về IP của VPS.
 - Mở cổng **80** và **443** trên tường lửa (Caddy cần cổng 80 để xin chứng chỉ HTTPS).
 
 ## Cài đặt nhanh
@@ -63,7 +63,7 @@ Chạy lại `sudo bash install.sh` cũng là cập nhật: giữ nguyên `.env`
 
 ## Sao lưu và khôi phục
 
-- Tự sao lưu **mỗi ngày** vào `backup/` (`salon-YYYYMMDD-HHMMSS-hang-ngay.db`), giữ 14 bản.
+- Tự sao lưu **mỗi ngày** vào `backup/` (`sport-YYYYMMDD-HHMMSS-hang-ngay.db`), giữ 14 bản.
 - Tự sao lưu **trước khi nâng cấp** cấu trúc dữ liệu (`…-truoc-nang-cap.db`).
 - Nên chép thư mục `backup/` sang nơi khác (rclone lên Google Drive, S3…), kèm `SP_SECRET`.
 
@@ -74,7 +74,7 @@ cd /opt/holo-sport
 docker compose stop app
 mv data/sport.db data/sport.db.hong
 rm -f data/sport.db-wal data/sport.db-shm
-cp backup/salon-20261215-030000-hang-ngay.db data/sport.db
+cp backup/sport-20261215-030000-hang-ngay.db data/sport.db
 chown 1000:1000 data/sport.db
 docker compose start app
 ```
