@@ -1124,4 +1124,17 @@ export const EN: Record<string, string> = {
 
   // Định dạng
   'Không ưu đãi': 'No discount',
+
+  // Nước & dụng cụ: mặt hàng thay món
+  'Nước & dụng cụ bán chạy hôm nay': 'Top drinks & gear today',
+  'Chưa có mặt hàng nào bán ra': 'Nothing sold yet',
+  'Nhóm hàng': 'Categories',
+  'Chưa có nhóm hàng': 'No categories yet',
+  'Thêm mặt hàng': 'Add item',
+  'Hãy tạo nhóm hàng trước': 'Create a category first',
+  'Chưa có mặt hàng': 'No items yet',
+  'mặt hàng': 'items',
+  'Sửa mặt hàng': 'Edit item',
+  'Tên mặt hàng': 'Item name',
+  'Nhóm hàng không tồn tại': 'Category not found',
 };

@@ -103,12 +103,12 @@ const en: Record<string, string> = {
   // Tour: Nước & dụng cụ
   'Nước uống và dụng cụ': 'Drinks and gear',
   'Nước & dụng cụ': 'Drinks & gear',
-  'Nhóm món, nước uống, đồ ăn nhẹ, cho thuê vợt, bóng, áo bib.': 'Categories, drinks, snacks, rental rackets, balls, bibs.',
-  'Món và nhóm món': 'Items and categories',
-  'Tạo nhóm trước (Nước uống, Đồ ăn nhẹ, Thuê dụng cụ), rồi thêm món vào từng nhóm.':
+  'Nhóm hàng, nước uống, đồ ăn nhẹ, cho thuê vợt, bóng, áo bib.': 'Categories, drinks, snacks, rental rackets, balls, bibs.',
+  'Mặt hàng và nhóm hàng': 'Items and categories',
+  'Tạo nhóm trước (Nước uống, Đồ ăn nhẹ, Thuê dụng cụ), rồi thêm mặt hàng vào từng nhóm.':
     'Create categories first (Drinks, Snacks, Gear rental), then add items to each.',
-  'Danh sách món': 'Item list',
-  'Bấm "+ Thêm món": tên, đơn vị (chai, thùng, lượt), giá. Đồ cho thuê (vợt, bóng) tính riêng trong báo cáo. Món tạm hết thì tắt, không cần xóa.':
+  'Danh sách mặt hàng': 'Item list',
+  'Bấm "+ Thêm mặt hàng": tên, đơn vị (chai, thùng, lượt), giá. Đồ cho thuê (vợt, bóng) tính riêng trong báo cáo. Hàng tạm hết thì tắt, không cần xóa.':
     'Click "+ Add item": name, unit (bottle, crate, use), price. Rentals (rackets, balls) are reported separately. Switch an item off when it runs out instead of deleting it.',
   // Tour: Lịch sân
   'Lịch sân': 'Court schedule',
@@ -195,7 +195,7 @@ const en: Record<string, string> = {
   'Số liệu chính': 'Key figures',
   'Tổng thu, tiền giờ, nước và thuê dụng cụ, giảm giá và ưu đãi hội viên.': 'Total revenue, court time, drinks and gear rental, discounts and member savings.',
   'Công suất sân': 'Court utilisation',
-  'Sân nào kín lịch, giờ chơi theo khung giờ, doanh thu theo ngày, món bán chạy và các ca thu ngân.':
+  'Sân nào kín lịch, giờ chơi theo khung giờ, doanh thu theo ngày, nước & dụng cụ bán chạy và các ca thu ngân.':
     'Which courts are fully booked, play time by hour, revenue by day, best-selling items and cashier shifts.',
   'Xuất Excel': 'Export to Excel',
   'Tải báo cáo về máy để lưu trữ hoặc gửi kế toán.': 'Download the report to keep or send to your accountant.',

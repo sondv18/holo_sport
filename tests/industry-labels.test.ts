@@ -22,4 +22,13 @@ describe('nhãn đúng ngành cho thuê sân', () => {
   it('không còn "đồ ăn uống" (màn Thanh toán, Báo cáo…)', () => {
     expect(literals.filter((x) => /ăn uống/i.test(x.s))).toEqual([]);
   });
+
+  it('màn Nước & dụng cụ, Tổng quan, Báo cáo không gọi hàng là "món ăn" / "nhóm món"', () => {
+    const bad = /^(Món ăn|Nhóm món|Thêm món|Sửa món|Tên món|Chưa có món|Chưa có nhóm món|Hãy tạo nhóm món trước|Món bán chạy.*|Chưa có món nào bán ra|Nhóm món không tồn tại)$/;
+    expect(literals.filter((x) => bad.test(x.s))).toEqual([]);
+    // Lời tour phải khớp nhãn nút trên màn hình ("+ Thêm mặt hàng")
+    const tours = readFileSync(join(root, 'apps/web/src/onboarding/tours/index.ts'), 'utf8');
+    expect(tours).not.toMatch(/Thêm món|Danh sách món|nhóm món|món bán chạy/i);
+    expect(tours).toContain('"+ Thêm mặt hàng"');
+  });
 });

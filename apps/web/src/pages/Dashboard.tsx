@@ -47,14 +47,14 @@ export default function Dashboard() {
                 </div>
               )}
             </Card>
-            <Card title={t('Món bán chạy hôm nay')}>
+            <Card title={t('Nước & dụng cụ bán chạy hôm nay')}>
               {d.topItems.length === 0 ? (
-                <Empty title={t('Chưa có món nào bán ra')} />
+                <Empty title={t('Chưa có mặt hàng nào bán ra')} />
               ) : (
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="text-left text-slate-500">
-                      <th className="pb-2 font-medium">{t('Món')}</th>
+                      <th className="pb-2 font-medium">{t('Mặt hàng')}</th>
                       <th className="pb-2 text-right font-medium">{t('SL')}</th>
                       <th className="pb-2 text-right font-medium">{t('Doanh thu')}</th>
                     </tr>

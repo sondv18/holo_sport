@@ -66,7 +66,7 @@ export function saveCategory(ctx: AppContext, actor: Actor, id: string | null, i
 
 export function saveItem(ctx: AppContext, actor: Actor, id: string | null, i: z.infer<typeof MenuItemInput>): MenuItemDto {
   requirePerm(actor, 'menu.manage');
-  if (!ctx.db.get('SELECT 1 FROM menu_categories WHERE id = ?', i.categoryId)) throw badRequest('Nhóm món không tồn tại');
+  if (!ctx.db.get('SELECT 1 FROM menu_categories WHERE id = ?', i.categoryId)) throw badRequest('Nhóm hàng không tồn tại');
   const now = ctx.now();
   const iid = id ?? uuidv7();
   ctx.db.tx(() => {

@@ -15,7 +15,7 @@ export default function Menu() {
   return (
     <div>
       <PageHeader title={t('Nước & dụng cụ')} />
-      <Tabs tour="menu-tabs" value={tab} onChange={setTab} items={[{ id: 'items', label: t('Món ăn') }, { id: 'categories', label: t('Nhóm món') }]} />
+      <Tabs tour="menu-tabs" value={tab} onChange={setTab} items={[{ id: 'items', label: t('Mặt hàng') }, { id: 'categories', label: t('Nhóm hàng') }]} />
       {tab === 'items' ? <Items /> : <Categories />}
     </div>
   );
@@ -37,8 +37,8 @@ function Categories() {
     onError: (e) => toast(errMsg(e), 'error'),
   });
   return (
-    <Card title={t('Nhóm món')} actions={<Button size="sm" onClick={() => setF({ id: null, name: '', sort: 0, active: true })}><Plus size={16} /> {t('Thêm nhóm')}</Button>}>
-      {!q.data ? <Loading /> : q.data.length === 0 ? <Empty title={t('Chưa có nhóm món')} /> : (
+    <Card title={t('Nhóm hàng')} actions={<Button size="sm" onClick={() => setF({ id: null, name: '', sort: 0, active: true })}><Plus size={16} /> {t('Thêm nhóm')}</Button>}>
+      {!q.data ? <Loading /> : q.data.length === 0 ? <Empty title={t('Chưa có nhóm hàng')} /> : (
         <div className="divide-y divide-slate-100">
           {q.data.map((c) => (
             <div key={c.id} className="flex items-center gap-2 py-2">
@@ -114,17 +114,17 @@ function Items() {
   const firstCat = cats.data?.[0]?.id ?? '';
   const openNew = () => setF({ id: null, categoryId: firstCat, name: '', kind: 'drink', unit: '', price: 0, station: 'quay', noCook: false, available: true, prepMinutes: 0, note: '', sort: 0, active: true, options: [] });
   return (
-    <Card tour="menu-items" title={t('Món ăn')} actions={<Button size="sm" disabled={!firstCat} onClick={openNew}><Plus size={16} /> {t('Thêm món')}</Button>}>
-      {!q.data || !cats.data ? <Loading /> : !firstCat ? <Empty title={t('Hãy tạo nhóm món trước')} /> : q.data.length === 0 ? <Empty title={t('Chưa có món')} /> : (
+    <Card tour="menu-items" title={t('Mặt hàng')} actions={<Button size="sm" disabled={!firstCat} onClick={openNew}><Plus size={16} /> {t('Thêm mặt hàng')}</Button>}>
+      {!q.data || !cats.data ? <Loading /> : !firstCat ? <Empty title={t('Hãy tạo nhóm hàng trước')} /> : q.data.length === 0 ? <Empty title={t('Chưa có mặt hàng')} /> : (
         <div className="space-y-5">
           {groups.map((g) => (
             <div key={g.id}>
               <h3 className="mb-2 flex items-baseline gap-2 font-semibold text-slate-700">
-                {g.name} <span className="text-xs font-normal text-slate-400">{g.items.length} {t('món')}</span>
+                {g.name} <span className="text-xs font-normal text-slate-400">{g.items.length} {t('mặt hàng')}</span>
               </h3>
               <div className="overflow-hidden rounded-lg border border-slate-200">
                 <table className="w-full text-sm">
-                  <thead className="bg-slate-50 text-left text-slate-500"><tr><th className="px-3 py-2 font-medium">{t('Món')}</th><th className="px-3 py-2 text-right font-medium">{t('Giá')}</th><th className="px-3 py-2 font-medium">{t('Còn hàng')}</th><th className="px-3 py-2" /></tr></thead>
+                  <thead className="bg-slate-50 text-left text-slate-500"><tr><th className="px-3 py-2 font-medium">{t('Mặt hàng')}</th><th className="px-3 py-2 text-right font-medium">{t('Giá')}</th><th className="px-3 py-2 font-medium">{t('Còn hàng')}</th><th className="px-3 py-2" /></tr></thead>
                   <tbody>
                     {g.items.map((it) => (
                       <tr key={it.id} className="border-t border-slate-100">
@@ -142,10 +142,10 @@ function Items() {
         </div>
       )}
       {f && (
-        <Modal open wide onClose={() => setF(null)} title={f.id ? t('Sửa món') : t('Thêm món')}
+        <Modal open wide onClose={() => setF(null)} title={f.id ? t('Sửa mặt hàng') : t('Thêm mặt hàng')}
           footer={<><Button variant="ghost" onClick={() => setF(null)}>{t('Hủy')}</Button><Button onClick={() => save.mutate(f)} loading={save.isPending} disabled={!f.name || !f.categoryId}>{t('Lưu')}</Button></>}>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label={t('Tên món')} className="sm:col-span-2"><Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
+            <Field label={t('Tên mặt hàng')} className="sm:col-span-2"><Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
             <Field label={t('Nhóm')}><Select value={f.categoryId} onChange={(e) => setF({ ...f, categoryId: e.target.value })}>{cats.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field>
             <Field label={t('Loại')}><Select value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value as ItemKind, ...(e.target.value === 'rental' ? { noCook: true } : {}) })}>{ITEM_KINDS.map((k) => <option key={k} value={k}>{t(ITEM_KIND_LABELS[k])}</option>)}</Select></Field>
             <Field label={t('Đơn vị')}><Input value={f.unit} onChange={(e) => setF({ ...f, unit: e.target.value })} placeholder="lon, chai, ly, lượt…" /></Field>
