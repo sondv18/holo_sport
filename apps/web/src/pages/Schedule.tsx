@@ -29,7 +29,7 @@ import { t } from '../lib/i18n.ts';
 import { fmtDate, fmtDateTime, fmtVnd, isoDayLocal, todayIso } from '../lib/format.ts';
 import { useTick, serverNow } from '../lib/clock.ts';
 import { toast, useApp } from '../lib/store.ts';
-import { Badge, Button, Empty, Field, Input, Loading, Modal, PageHeader, Select, Switch, Textarea, cx } from '../components/ui.tsx';
+import { Badge, Button, Empty, Field, Input, Loading, Modal, PageHeader, Select, Switch, Textarea, TimeInput, cx } from '../components/ui.tsx';
 
 const SLOT_W = 46;
 const ROW_H = 52;
@@ -587,7 +587,7 @@ function ActionForm({ act, b, cal, pending, onRun }: { act: Action; b: BookingDt
             <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </Field>
           <Field label={t('Bắt đầu')}>
-            <Input type="time" step={slot * 60} value={startHHMM} onChange={(e) => setStartHHMM(e.target.value)} />
+            <TimeInput step={slot} value={startHHMM} onChange={setStartHHMM} />
           </Field>
           <Field label={t('Thời lượng')}>
             <Select value={dur} onChange={(e) => setDur(Number(e.target.value))}>

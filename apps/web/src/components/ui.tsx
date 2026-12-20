@@ -3,6 +3,7 @@
 import { forwardRef, useEffect, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { X } from 'lucide-react';
 import { t } from '../lib/i18n.ts';
+import { HOUR_OPTIONS, joinHHMM, minuteOptions, splitHHMM } from '../lib/time24.ts';
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
@@ -49,6 +50,42 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea({ className, ...rest }, ref) {
   return <textarea ref={ref} className={cx('px-3 py-2 leading-relaxed', widthOf(className), FIELD, className)} {...rest} />;
 });
+
+/** Ô chọn giờ 24h (giờ + phút), giá trị "HH:MM". Không dùng <input type="time"> vì trình duyệt tiếng Việt hiện kiểu 12 giờ (SA / CH). */
+export function TimeInput({ value, onChange, step = 15, disabled, className }: { value: string; onChange: (v: string) => void; step?: number; disabled?: boolean; className?: string }) {
+  const { h, m } = splitHHMM(value);
+  const sel = cx('h-10 min-w-0 flex-1 px-2 tabular-nums', FIELD);
+  return (
+    <div className={cx('flex items-center gap-1', /(^|\s)w-/.test(className ?? '') ? '' : 'w-full', className)}>
+      <select aria-label={t('Giờ')} className={sel} disabled={disabled} value={HOUR_OPTIONS[h]} onChange={(e) => onChange(joinHHMM(Number(e.target.value), m))}>
+        {HOUR_OPTIONS.map((o) => (
+          <option key={o} value={o}>
+            {o}
+          </option>
+        ))}
+      </select>
+      <span className="text-slate-500">:</span>
+      <select aria-label={t('Phút')} className={sel} disabled={disabled} value={String(m).padStart(2, '0')} onChange={(e) => onChange(joinHHMM(h, Number(e.target.value)))}>
+        {minuteOptions(step, m).map((o) => (
+          <option key={o} value={o}>
+            {o}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+/** Ngày + giờ 24h, giá trị chuỗi "YYYY-MM-DDTHH:MM" như datetime-local (thay <input type="datetime-local"> hiện SA / CH). */
+export function LocalDateTimeInput({ value, onChange, step = 1 }: { value: string; onChange: (v: string) => void; step?: number }) {
+  const [day = '', time = '00:00'] = (value ?? '').split('T');
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Input type="date" className="w-44" value={day} onChange={(e) => e.target.value && onChange(`${e.target.value}T${time}`)} />
+      <TimeInput className="w-36" value={time} step={step} onChange={(v) => day && onChange(`${day}T${v}`)} />
+    </div>
+  );
+}
 
 export function Select({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (

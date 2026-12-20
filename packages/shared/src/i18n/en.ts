@@ -1140,4 +1140,7 @@ export const EN: Record<string, string> = {
 
   // Logo
   'Trang chủ': 'Home',
+
+  // Ô giờ 24h
+  'Phút': 'Minute',
 };
