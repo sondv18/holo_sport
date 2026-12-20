@@ -9,7 +9,7 @@
 import { driver, type Driver } from 'driver.js';
 import type { TourDef, TourStep } from './types.ts';
 import { findTarget, isDesktop, waitForTarget } from './dom.ts';
-import { nextPos, prevPos, routeAt, routeMatches, segmentForRoute, stepCounter, stepsForDevice, type PlanPos } from './registry.ts';
+import { gatedSteps, nextPos, prevPos, routeAt, routeMatches, segmentForRoute, stepCounter, stepsForDevice, type PlanPos } from './registry.ts';
 import { ot } from './i18n.ts';
 
 export interface Plan {
@@ -46,6 +46,8 @@ export class TourEngine {
   private plan: Plan | null = null;
   private steps: TourStep[][] = [];
   private excluded: Set<number>[] = [];
+  /** Bước chờ mở bản ghi của từng màn (xem gatedSteps). */
+  private gated: Set<number>[] = [];
   private pos: PlanPos | null = null;
   private shownTours = new Set<string>();
   private ctrl: AbortController | null = null;
@@ -85,6 +87,7 @@ export class TourEngine {
       this.plan = plan;
       this.steps = steps;
       this.excluded = steps.map(() => new Set<number>());
+      this.gated = steps.map((s, i) => gatedSteps(plan.segments[i]!, s));
       this.pos = null;
       this.shownTours = new Set();
       this.drv = driver({
@@ -98,7 +101,7 @@ export class TourEngine {
         showButtons: ['next', 'previous', 'close'],
         // Đang chờ phần tử của bước sau thì bỏ qua bấm thêm (tránh nhảy cóc)
         onNextClick: () => {
-          if (!this.ctrl && this.pos) void this.go(this.nextShown(this.pos), 1);
+          if (!this.ctrl && this.pos) void this.go(this.nextShown(this.pos, true), 1);
         },
         onPrevClick: () => {
           if (!this.ctrl && this.pos) void this.go(prevPos(this.lens(), this.pos), -1);
@@ -186,6 +189,7 @@ export class TourEngine {
     const path = this.deps.getPath();
     steps.forEach((s, i) => {
       const r = routeAt(tour, steps, i);
+      if (this.gated[seg]!.has(i)) return; // chờ mở bản ghi: vẫn tính vào tổng
       if (s.optional && s.target && r === route && !findTarget(s.target)) this.excluded[seg]!.add(i);
       // Bước ở màn chi tiết chưa mở (route kết thúc '/'): chưa tính, nút ghi đúng "Tiếp: <màn kế> →" / "Xong" (HOLO Eat)
       else if (r && r.length > 1 && r !== route && r.endsWith('/') && !routeMatches(r, path)) this.excluded[seg]!.add(i);
@@ -259,14 +263,24 @@ export class TourEngine {
   }
 
   /** Bước kế "thật": bỏ qua bước có điều kiện chưa xuất hiện ở cùng màn (nút ghi đúng "Tiếp: <màn kế> →" / "Xong"). */
-  private nextShown(at: PlanPos): PlanPos | null {
+  /** commit = người dùng bấm "Tiếp": bước chờ mở bản ghi bị bỏ qua thì bỏ khỏi tổng "Bước x/y". */
+  private nextShown(at: PlanPos, commit = false): PlanPos | null {
     const lens = this.lens();
+    const tour = this.plan!.segments[at.seg]!;
+    const steps = this.steps[at.seg]!;
+    const path = this.deps.getPath();
+    const skipped: number[] = [];
     let nx = nextPos(lens, at);
-    while (nx && nx.seg === at.seg && this.excluded[at.seg]!.has(nx.step)) {
-      const s = this.steps[nx.seg]![nx.step]!;
+    while (nx && nx.seg === at.seg) {
+      const s = steps[nx.step]!;
+      const gated = this.gated[at.seg]!.has(nx.step);
+      if (!this.excluded[at.seg]!.has(nx.step) && !gated) break;
       if (s.target && findTarget(s.target)) break; // đã hiện ra thì vẫn đi vào
+      if (gated && !s.target && routeMatches(routeAt(tour, steps, nx.step) ?? '', path)) break;
+      if (gated) skipped.push(nx.step);
       nx = nextPos(lens, nx);
     }
+    if (commit) for (const k of skipped) this.excluded[at.seg]!.add(k);
     return nx;
   }
 
@@ -277,6 +291,8 @@ export class TourEngine {
     this.pos = at;
     const tour = plan.segments[at.seg]!;
     this.excluded[at.seg]!.delete(at.step);
+    // Quay lại bước mở bản ghi: các bước chờ mở bản ghi sau nó lại tính vào tổng
+    if (step.advanceWhen) for (let i = at.step + 1; this.gated[at.seg]!.has(i); i++) this.excluded[at.seg]!.delete(i);
     // Đã vào màn chi tiết (vd. người dùng vừa bấm vào bàn): các bước sau ở màn này tính lại vào "Bước x/y" (HOLO Eat)
     const here = this.deps.getPath();
     this.steps[at.seg]!.forEach((_, i) => {

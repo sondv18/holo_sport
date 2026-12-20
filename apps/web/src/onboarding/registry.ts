@@ -127,6 +127,25 @@ export function prevPos(lens: readonly number[], p: PlanPos): PlanPos | null {
   return null;
 }
 
+/**
+ * Bước "chờ mở bản ghi": các bước có điều kiện (hoặc ở màn chi tiết, đường dẫn kết thúc '/') đứng ngay sau
+ * một bước có advanceWhen (vd. "Bấm vào một phòng"). Lúc vào màn chúng chưa có trên màn hình nhưng vẫn tính
+ * vào tổng "Bước x/y" để bộ đếm không tăng dần khi người dùng mở bản ghi; chỉ bỏ khỏi tổng khi người dùng
+ * bấm "Tiếp" mà không mở.
+ */
+export function gatedSteps(tour: TourDef, steps: readonly TourStep[]): Set<number> {
+  const out = new Set<number>();
+  let gate = false;
+  steps.forEach((s, i) => {
+    const r = routeAt(tour, steps, i);
+    const detail = !!r && r.length > 1 && r.endsWith('/');
+    if (gate && (s.optional || detail) && !s.advanceWhen) out.add(i);
+    else gate = false;
+    if (s.advanceWhen) gate = true;
+  });
+  return out;
+}
+
 /** "Bước x/y" không tính các bước bị bỏ qua (excluded = chỉ số bước đã/sẽ bỏ qua của màn). */
 export function stepCounter(len: number, excluded: ReadonlySet<number>, k: number): { current: number; total: number } {
   let current = 0;
