@@ -23,6 +23,20 @@ export const ITEM_KINDS = ['drink', 'food', 'rental', 'other'] as const;
 export type ItemKind = (typeof ITEM_KINDS)[number];
 export const ITEM_KIND_LABELS: Record<ItemKind, string> = { drink: 'Đồ uống', food: 'Đồ ăn', rental: 'Thuê dụng cụ', other: 'Khác' };
 
+/** Nhãn báo cáo theo ngành cho thuê sân (màn Báo cáo + file Excel). Không dùng chữ của khuôn quán: "đồ ăn uống", "bàn", "món". */
+export const REPORT_LABELS = {
+  /** revenue.items: nước, đồ ăn, hàng bán lẻ — không gồm thuê dụng cụ */
+  goods: 'Nước & hàng bán',
+  /** items_amount của hóa đơn / theo ngày: gồm cả thuê dụng cụ */
+  goodsAndRental: 'Nước & dụng cụ',
+  court: 'Sân',
+  courtType: 'Loại sân',
+  utilization: 'Công suất sân',
+  playByType: 'Giờ chơi theo loại sân',
+  topItems: 'Nước & dụng cụ bán chạy',
+  item: 'Mặt hàng',
+} as const;
+
 // ---------- khu vực
 export const AreaInput = z.object({ name: str(80).min(1, 'Nhập tên khu vực'), sort: z.coerce.number().int().default(0), active: z.boolean().default(true) });
 export interface AreaDto {

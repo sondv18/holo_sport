@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
-import { fmtDuration, type ReportDto } from '@sport/shared';
+import { fmtDuration, REPORT_LABELS, type ReportDto } from '@sport/shared';
 import { api, download, errMsg } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
 import { fmtDate, fmtVnd, todayIso } from '../lib/format.ts';
@@ -51,7 +51,7 @@ export default function Reports() {
           <div data-tour="reports-stats" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Stat label={t('Tổng thu')} value={fmtVnd(r.revenue.total)} sub={t('{n} hóa đơn', { n: r.revenue.invoices })} />
             <Stat label={t('Tiền giờ')} value={fmtVnd(r.revenue.time)} />
-            <Stat label={t('Đồ ăn uống')} value={fmtVnd(r.revenue.items)} sub={`${t('Thuê dụng cụ')}: ${fmtVnd(r.revenue.rental)}`} />
+            <Stat label={t(REPORT_LABELS.goods)} value={fmtVnd(r.revenue.items)} sub={`${t('Thuê dụng cụ')}: ${fmtVnd(r.revenue.rental)}`} />
             <Stat label={t('Giảm giá & ưu đãi')} value={fmtVnd(r.revenue.discount + r.revenue.memberDiscount)} sub={r.revenue.adjust ? `${t('Điều chỉnh')}: ${fmtVnd(r.revenue.adjust)}` : undefined} />
           </div>
           <div className="grid gap-4 lg:grid-cols-2">
@@ -84,7 +84,7 @@ export default function Reports() {
             </Card>
             <Card title={t('Doanh thu theo ngày')}>
               <table className="w-full text-sm">
-                <thead className="text-left text-slate-500"><tr><th className="py-1">{t('Ngày')}</th><th className="text-right">{t('Tiền giờ')}</th><th className="text-right">{t('Đồ ăn uống')}</th><th className="text-right">{t('Tổng thu')}</th></tr></thead>
+                <thead className="text-left text-slate-500"><tr><th className="py-1">{t('Ngày')}</th><th className="text-right">{t('Tiền giờ')}</th><th className="text-right">{t(REPORT_LABELS.goodsAndRental)}</th><th className="text-right">{t('Tổng thu')}</th></tr></thead>
                 <tbody>
                   {r.byDay.filter((d) => d.total !== 0).map((d) => (
                     <tr key={d.day} className="border-t border-slate-100"><td className="py-1">{fmtDate(d.day)}</td><td className="text-right tabular-nums">{fmtVnd(d.time)}</td><td className="text-right tabular-nums">{fmtVnd(d.items)}</td><td className="text-right font-semibold tabular-nums">{fmtVnd(d.total)}</td></tr>
@@ -92,7 +92,7 @@ export default function Reports() {
                 </tbody>
               </table>
             </Card>
-            <Card title={t('Món bán chạy')}>
+            <Card title={t(REPORT_LABELS.topItems)}>
               {r.topItems.length === 0 ? <Empty title={t('Chưa có')} /> : (
                 <div className="space-y-1 text-sm">
                   {r.topItems.map((x) => <div key={x.name} className="flex justify-between"><span>{x.name} <span className="text-slate-400">× {x.qty}</span></span><span className="tabular-nums">{fmtVnd(x.amount)}</span></div>)}

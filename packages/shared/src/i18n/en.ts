@@ -1115,4 +1115,10 @@ export const EN: Record<string, string> = {
 
   // Module Hướng dẫn
   'Hướng dẫn': 'Guide',
+
+  // Báo cáo theo ngành cho thuê sân
+  'Nước & hàng bán': 'Drinks & goods',
+  'Giờ chơi theo loại sân': 'Play time by court type',
+  'Nước & dụng cụ bán chạy': 'Top drinks & gear',
+  'Mặt hàng': 'Item',
 };

@@ -15,6 +15,7 @@ import {
   type ItemKind,
   type Lang,
   type ReportDto,
+  REPORT_LABELS,
 } from '@sport/shared';
 import type { Actor, AppContext } from '../core/context.ts';
 import type { Row } from '../db/database.ts';
@@ -229,7 +230,7 @@ export async function reportXlsx(ctx: AppContext, actor: Actor, from: string, to
     [tr('Khoản'), tr('Số tiền')],
     [
       [tr('Tiền giờ'), r.revenue.time],
-      [tr('Đồ ăn uống'), r.revenue.items],
+      [tr(REPORT_LABELS.goods), r.revenue.items],
       [tr('Thuê dụng cụ'), r.revenue.rental],
       [tr('Ưu đãi hội viên'), -r.revenue.memberDiscount],
       [tr('Giảm giá'), -r.revenue.discount],
@@ -239,18 +240,18 @@ export async function reportXlsx(ctx: AppContext, actor: Actor, from: string, to
     ],
     [1],
   );
-  sheet(wb, tr('Theo ngày'), `${tr('Doanh thu theo ngày')} ${range}`, [tr('Ngày'), tr('Tiền giờ'), tr('Đồ ăn uống'), tr('Tổng thu')], r.byDay.map((d) => [d.day, d.time, d.items, d.total]), [1, 2, 3]);
+  sheet(wb, tr('Theo ngày'), `${tr('Doanh thu theo ngày')} ${range}`, [tr('Ngày'), tr('Tiền giờ'), tr(REPORT_LABELS.goodsAndRental), tr('Tổng thu')], r.byDay.map((d) => [d.day, d.time, d.items, d.total]), [1, 2, 3]);
   sheet(
     wb,
-    tr('Công suất bàn'),
-    `${tr('Công suất bàn')} ${range}`,
-    [tr('Bàn'), tr('Loại bàn'), tr('Lượt chơi'), tr('Giờ chơi'), tr('Giờ mở cửa'), tr('Công suất (%)')],
+    tr(REPORT_LABELS.utilization),
+    `${tr(REPORT_LABELS.utilization)} ${range}`,
+    [tr(REPORT_LABELS.court), tr(REPORT_LABELS.courtType), tr('Lượt chơi'), tr('Giờ chơi'), tr('Giờ mở cửa'), tr('Công suất (%)')],
     r.utilization.map((u) => [u.tableName, u.typeName, u.sessions, hm(u.playMs), hm(u.availableMs), u.pct]),
     [],
   );
   sheet(wb, tr('Giờ chơi'), `${tr('Giờ chơi theo khung giờ')} ${range}`, [tr('Giờ'), tr('Giờ chơi')], r.playByHour.map((h) => [`${String(h.hour).padStart(2, '0')}:00`, hm(h.playMs)]), []);
-  sheet(wb, tr('Loại bàn'), `${tr('Giờ chơi theo loại bàn')} ${range}`, [tr('Loại bàn'), tr('Giờ chơi'), tr('Tiền giờ')], r.playByType.map((t) => [t.typeName, hm(t.playMs), t.amount]), [2]);
-  sheet(wb, tr('Món bán chạy'), `${tr('Món bán chạy')} ${range}`, [tr('Món'), tr('Số lượng'), tr('Tiền')], r.topItems.map((t) => [t.name, t.qty, t.amount]), [2]);
+  sheet(wb, tr(REPORT_LABELS.courtType), `${tr(REPORT_LABELS.playByType)} ${range}`, [tr(REPORT_LABELS.courtType), tr('Giờ chơi'), tr('Tiền giờ')], r.playByType.map((t) => [t.typeName, hm(t.playMs), t.amount]), [2]);
+  sheet(wb, tr(REPORT_LABELS.topItems), `${tr(REPORT_LABELS.topItems)} ${range}`, [tr(REPORT_LABELS.item), tr('Số lượng'), tr('Tiền')], r.topItems.map((t) => [t.name, t.qty, t.amount]), [2]);
   sheet(
     wb,
     tr('Ca thu ngân'),
@@ -275,7 +276,7 @@ export async function reportXlsx(ctx: AppContext, actor: Actor, from: string, to
     wb,
     tr('Hóa đơn'),
     `${tr('Hóa đơn')} ${range}`,
-    [tr('Mã'), tr('Loại'), tr('Thời điểm'), tr('Bàn'), tr('Hội viên'), tr('Giờ chơi'), tr('Tiền giờ'), tr('Đồ ăn uống'), tr('Giảm'), tr('Tổng'), tr('Thu ngân'), tr('Ghi chú')],
+    [tr('Mã'), tr('Loại'), tr('Thời điểm'), tr(REPORT_LABELS.court), tr('Hội viên'), tr('Giờ chơi'), tr('Tiền giờ'), tr(REPORT_LABELS.goodsAndRental), tr('Giảm'), tr('Tổng'), tr('Thu ngân'), tr('Ghi chú')],
     invs.map((i) => [
       i.code,
       i.kind === 'adjust' ? tr('Điều chỉnh') : tr('Bán'),

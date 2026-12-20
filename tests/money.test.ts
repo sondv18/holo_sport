@@ -3,7 +3,9 @@
 // báo cáo (docs/02-dac-ta.md mục 4–8, mã BR-M.., BR-C.., BR-K.., BR-R..).
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
-import { localDayStart, MINUTE, type BillDto, type InvoiceDto, type InvoiceRowDto, type ReportDto, type SessionDto, type ShiftDto, type TableMapDto } from '../packages/shared/src/index.ts';
+import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+import { localDayStart, MINUTE, REPORT_LABELS, translate, type BillDto, type InvoiceDto, type InvoiceRowDto, type ReportDto, type SessionDto, type ShiftDto, type TableMapDto } from '../packages/shared/src/index.ts';
 import { Client, makeApp, seedVenue, setupOwner, TZ, type Clock } from './helpers.ts';
 
 const D = '2026-12-16';
@@ -171,6 +173,41 @@ describe('tiền, ca, báo cáo', () => {
     expect(x.statusCode).toBe(200);
     expect(String(x.headers['content-type'])).toContain('spreadsheetml');
     expect(x.rawPayload.subarray(0, 2).toString()).toBe('PK');
+  });
+
+  it('BR-R05 nhãn báo cáo đúng ngành cho thuê sân: không còn "Đồ ăn uống", "bàn", "món" (màn hình + Excel vi/en)', async () => {
+    await c.ok('POST', '/shifts', { openingCash: 0 });
+    const s = await playAndOrder();
+    clock.now = at('19:30');
+    await c.ok('POST', '/pay', { sessionId: s.sessionId, clientKey: 'p', payments: [{ method: 'cash', amount: 500_000 }] });
+    const ExcelJS = createRequire(new URL('../apps/server/package.json', import.meta.url))('exceljs') as typeof import('exceljs');
+    const texts = async (lang: string) => {
+      const x = await c.req('GET', `/reports/export?from=${D}&to=${D}&lang=${lang}`);
+      expect(x.statusCode).toBe(200);
+      const wb = new ExcelJS.Workbook();
+      await wb.xlsx.load(x.rawPayload as any);
+      const out: string[] = [];
+      wb.eachSheet((ws) => {
+        out.push(ws.name);
+        for (let i = 1; i <= 4; i++) ws.getRow(i).eachCell((cell) => out.push(String(cell.value)));
+        ws.getColumn(1).eachCell((cell) => out.push(String(cell.value)));
+      });
+      return out;
+    };
+    const vi = await texts('vi');
+    expect(vi.filter((t) => /ăn uống|\bbàn\b|\bmón\b/i.test(t))).toEqual([]);
+    expect(vi).toContain(REPORT_LABELS.goods);
+    expect(vi).toContain(REPORT_LABELS.goodsAndRental);
+    expect(vi).toContain(REPORT_LABELS.court);
+    expect(vi).toContain(REPORT_LABELS.utilization);
+    const en = await texts('en');
+    expect(en.filter((t) => /food|table/i.test(t))).toEqual([]);
+    expect(en).toContain('Drinks & goods');
+    for (const v of Object.values(REPORT_LABELS)) expect(translate('en', v)).not.toBe(v);
+    // Màn Báo cáo dùng cùng bộ nhãn, không còn chữ của khuôn quán
+    const web = readFileSync(new URL('../apps/web/src/pages/Reports.tsx', import.meta.url), 'utf8');
+    expect(web).not.toMatch(/t\('(Đồ ăn uống|Món bán chạy)'\)/);
+    expect(web).toContain('REPORT_LABELS.goods');
   });
 
   it('quầy: món cần pha vào màn quầy, đồ không chế biến và thuê vợt sẵn sàng mang ra ngay', async () => {

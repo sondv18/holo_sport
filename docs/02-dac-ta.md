@@ -170,8 +170,11 @@ Dữ liệu: `dining_sessions` (phiên, `timer_state` running / paused / stopped
 - **BR-R01 Công suất sân** = giờ chơi / (số giờ mở cửa × số sân) trong kỳ, theo từng sân và tổng.
   Giờ mở / đóng cửa ở cài đặt (đóng < mở nghĩa là qua đêm).
 - **BR-R02 Giờ chơi** theo khung giờ trong ngày và theo loại sân.
-- **BR-R03 Doanh thu** tách tiền giờ / tiền đồ / giảm giá / điều chỉnh, theo ngày; món bán chạy.
+- **BR-R03 Doanh thu** tách tiền giờ / tiền đồ / giảm giá / điều chỉnh, theo ngày; nước & dụng cụ bán chạy.
 - **BR-R04 Ca thu ngân** trong kỳ; xuất Excel nhiều trang tính.
+- **BR-R05 Nhãn đúng ngành** trên màn Báo cáo và file Excel (`REPORT_LABELS` ở `packages/shared/src/sport.ts`):
+  "Nước & hàng bán" (không gồm thuê dụng cụ), "Nước & dụng cụ" (gồm thuê), "Sân", "Loại sân" — không dùng
+  chữ của khuôn quán ("đồ ăn uống", "bàn", "món").
 
 ## 10. Phân quyền
 | Quyền | Chủ sân | Quản lý | Lễ tân thu ngân | Nhân viên sân | Quầy nước |
