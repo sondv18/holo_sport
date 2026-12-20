@@ -21,7 +21,7 @@ import {
 import { api, errMsg } from '../lib/api.ts';
 import { newKey, useStableKey } from '../lib/live.ts';
 import { t } from '../lib/i18n.ts';
-import { fmtDateTime, fmtVnd } from '../lib/format.ts';
+import { fmtDateTime, fmtMemberDiscount, fmtVnd } from '../lib/format.ts';
 import { liveFigures, serverNow, useTick } from '../lib/clock.ts';
 import { BookingModal } from './Schedule.tsx';
 import { toast, useApp } from '../lib/store.ts';
@@ -204,7 +204,7 @@ export default function SessionPage() {
         <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm text-slate-600">
           <span>{t('Tiền đồ')}: <b className="tabular-nums">{fmtVnd(o.itemsTotal)}</b></span>
           {o.depositTotal > 0 && <span>{t('Đã cọc')}: <b className="tabular-nums">{fmtVnd(o.depositTotal)}</b></span>}
-          {o.member && <span>{t('Hội viên')}: <b>{o.member.name}</b> (−{o.member.timeDiscountPct}% {t('giờ')}, −{o.member.itemDiscountPct}% {t('đồ')})</span>}
+          {o.member && <span>{t('Hội viên')}: <b>{o.member.name}</b> ({fmtMemberDiscount(o.member.timeDiscountPct, o.member.itemDiscountPct)})</span>}
           {o.pausePolicy === 'limited' && o.pauseLeftMs != null && <span>{t('Tạm dừng miễn phí còn')}: <b>{fmtDuration(o.pauseLeftMs, false)}</b></span>}
           {o.time.rule === 'minimum' && <span className="text-amber-600">{t('Đang tính thời gian tối thiểu')}</span>}
           {o.time.rule === 'grace' && <span className="text-emerald-600">{t('Chưa tính tiền (dưới thời gian miễn phí)')}</span>}
@@ -402,7 +402,7 @@ function MemberModal({ s, onClose, onOk, busy }: { s: SessionDto; onClose: () =>
         {(list.data ?? []).filter((m) => m.active).map((m) => (
           <button key={m.id} onClick={() => onOk(m.id)} className="flex w-full items-center justify-between rounded-md border border-slate-200 px-3 py-2 text-left text-sm hover:border-brand-400">
             <span><b>{m.name}</b> <span className="text-slate-500">{m.phone}</span></span>
-            <span className="text-xs text-slate-500">−{m.timeDiscountPct}% {t('giờ')} · −{m.itemDiscountPct}% {t('đồ')}</span>
+            <span className="text-xs text-slate-500">{fmtMemberDiscount(m.timeDiscountPct, m.itemDiscountPct)}</span>
           </button>
         ))}
       </div>

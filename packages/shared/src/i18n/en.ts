@@ -1121,4 +1121,7 @@ export const EN: Record<string, string> = {
   'Giờ chơi theo loại sân': 'Play time by court type',
   'Nước & dụng cụ bán chạy': 'Top drinks & gear',
   'Mặt hàng': 'Item',
+
+  // Định dạng
+  'Không ưu đãi': 'No discount',
 };

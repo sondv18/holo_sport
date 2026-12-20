@@ -1,11 +1,21 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { getLang } from './i18n.ts';
+import { getLang, t } from './i18n.ts';
 
 export const loc = () => (getLang() === 'en' ? 'en-US' : 'vi-VN');
 
-export const fmtNum = (n: number) => new Intl.NumberFormat(loc()).format(n);
+/** Bỏ dấu âm của số bằng 0 sau khi làm tròn ("-0 ₫", "-0"): -0, -0,3 đ, -0,0001… đều hiện là 0. */
+const noNegZero = (n: number, digits: number) => {
+  const f = 10 ** digits;
+  return Math.round(Math.abs(n) * f) === 0 ? 0 : n;
+};
+export const fmtNum = (n: number) => new Intl.NumberFormat(loc()).format(noNegZero(n, 3));
 /** Tiền đồng: 70.000 ₫ (lưu số nguyên đồng). */
-export const fmtVnd = (n: number) => new Intl.NumberFormat(loc(), { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(n);
+export const fmtVnd = (n: number) => new Intl.NumberFormat(loc(), { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(noNegZero(n, 0));
+/** Ưu đãi hội viên: "−10% giờ · −5% đồ", bỏ phần 0% (không hiện "−0%"). */
+export function fmtMemberDiscount(timePct: number, itemPct: number): string {
+  const parts = [timePct > 0 && `−${timePct}% ${t('giờ')}`, itemPct > 0 && `−${itemPct}% ${t('đồ')}`].filter(Boolean);
+  return parts.length ? parts.join(' · ') : t('Không ưu đãi');
+}
 export const fmtUsd = (n: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: n < 1 ? 4 : 2 }).format(n);
 export const fmtDateTime = (ms: number | null | undefined) =>
   ms ? new Intl.DateTimeFormat(loc(), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(ms) : '';
