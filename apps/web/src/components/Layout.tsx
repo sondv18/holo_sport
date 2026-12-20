@@ -160,7 +160,10 @@ export function Layout({ children }: { children: ReactNode }) {
           <button data-tour="nav-mobile-menu" className="rounded p-2 hover:bg-white/10" onClick={() => setOpen(true)} aria-label={t('Mở menu')}>
             <Menu size={20} />
           </button>
-          <Link to="/map" className="font-bold">
+          <Link to="/schedule" data-brand="mobile" className="flex items-center gap-2 font-bold" title={t('Lịch sân')}>
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/15">
+              <Trophy size={16} />
+            </span>
             HOLO Sport
           </Link>
           <LangSwitch dark className="ml-auto" />

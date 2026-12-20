@@ -10,8 +10,11 @@ import { LangSwitch } from '../components/LangSwitch.tsx';
 export function AuthShell({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="relative flex min-h-full items-center justify-center bg-gradient-to-br from-menu-950 via-menu-900 to-menu-700 p-4">
-      <LangSwitch dark className="absolute right-3 top-3" />
-      <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl">
+      {/* Bọc riêng: LangSwitch tự mang class relative, gộp absolute vào sẽ để nó nằm trong luồng flex và đẩy lệch thẻ đăng nhập. */}
+      <div data-auth="lang" className="absolute right-3 top-3">
+        <LangSwitch dark />
+      </div>
+      <div data-auth="card" className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl">
         <div className="mb-5 flex items-center gap-3">
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-600 text-white">
             <Trophy size={22} />
