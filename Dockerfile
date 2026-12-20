@@ -12,6 +12,7 @@ COPY packages/shared/package.json packages/shared/
 RUN pnpm install --frozen-lockfile
 COPY apps apps
 COPY packages packages
+COPY docs docs
 RUN pnpm build
 
 FROM node:26-bookworm-slim
