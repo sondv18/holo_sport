@@ -17,7 +17,7 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("HOLO Sport")]
 [assembly: AssemblyProduct("HOLO Sport")]
-[assembly: AssemblyDescription("Quan ly quan cat toc - GPL-3.0-or-later")]
+[assembly: AssemblyDescription("Quan ly san the thao - GPL-3.0-or-later")]
 [assembly: AssemblyCopyright("HOLO Sport contributors - GPL-3.0-or-later")]
 
 namespace SportHoloAI
