@@ -84,7 +84,7 @@ Section "Uninstall"
   RMDir /r "$INSTDIR"
   DeleteRegKey HKCU "${UNINSTKEY}"
   DeleteRegKey HKCU "Software\SportHoloAI"
-  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Xóa luôn DỮ LIỆU (phiếu, thợ, khách hàng) và các bản sao lưu trong $LOCALAPPDATA\SportHoloAI ?$\n$\nChọn Không để giữ lại (khuyến nghị nếu bạn sẽ cài lại)." IDNO keep
+  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Xóa luôn DỮ LIỆU (sân, lượt đặt, hội viên, hóa đơn) và các bản sao lưu trong $LOCALAPPDATA\SportHoloAI ?$\n$\nChọn Không để giữ lại (khuyến nghị nếu bạn sẽ cài lại)." IDNO keep
     RMDir /r "$LOCALAPPDATA\SportHoloAI"
   keep:
 SectionEnd
