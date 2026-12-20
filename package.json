@@ -1,6 +1,6 @@
 {
   "name": "holo-sport",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "HOLO Sport - quản lý sân thể thao (bóng đá mini, cầu lông, pickleball, tennis): lịch đặt sân, cọc, đặt định kỳ, tính giờ theo khung giá, bán nước, thuê vợt/bóng, ca thu ngân; chạy trên máy hoặc trên VPS",
