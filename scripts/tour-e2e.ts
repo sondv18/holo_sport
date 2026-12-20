@@ -175,6 +175,7 @@ const isNextScreen = (t: string) => /^(Tiếp|Next): .+ →$/.test(t);
 /** Bấm Tiếp tới hết hành trình, kiểm tra thứ tự màn + nút chuyển màn; trả về danh sách màn đã đi qua. */
 async function driveJourney(page: Page, label: string, tag: string, expected: string[], total = expected.length): Promise<string[]> {
   const visited: string[] = [];
+  const totals = new Map<string, number>();
   let shot = 0;
   for (let n = 0; n < 80; n++) {
     const p = await readPop(page);
@@ -192,6 +193,13 @@ async function driveJourney(page: Page, label: string, tag: string, expected: st
     }
     const m = /(?:Bước|Step) (\d+)\/(\d+)/.exec(p.progress);
     if (m && Number(m[1]) > Number(m[2])) errors.push(`[${label}] ${tag}: bộ đếm sai "${p.progress}"`);
+    // Lõi bộ đếm (HOLO POS 45d297d): tổng "Bước x/y" của một màn không được tăng dần; chỉ được giảm khi bỏ qua bước trong bản ghi
+    if (m) {
+      const y = Number(m[2]);
+      const prev = totals.get(p.tour);
+      if (prev !== undefined && y > prev) errors.push(`[${label}] ${tag}: tổng bước màn ${p.tour} tăng từ ${prev} lên ${y}`);
+      totals.set(p.tour, y);
+    }
     if (isDone(p.next)) {
       await page.locator('.driver-popover-next-btn').click();
       break;
