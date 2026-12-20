@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Plus, Printer, Trash2, Users } from 'lucide-react';
-import { fmtDuration, PAY_METHOD_LABELS, PAY_METHODS, type BillDto, type InvoiceDto, type PayMethod } from '@sport/shared';
+import { fmtDuration, PAY_METHOD_LABELS, PAY_METHODS, REPORT_LABELS, type BillDto, type InvoiceDto, type PayMethod } from '@sport/shared';
 import { api, errMsg } from '../lib/api.ts';
 import { useStableKey } from '../lib/live.ts';
 import { t } from '../lib/i18n.ts';
@@ -114,7 +114,7 @@ export default function Payment() {
         </div>
       </Card>
       {b.lines.length > 0 && (
-        <Card title={t('Đồ ăn uống & thuê dụng cụ')}>
+        <Card title={t(REPORT_LABELS.goodsAndRental)}>
           <div className="space-y-1 text-sm">
             {b.lines.map((l, i) => (
               <div key={i} className="flex justify-between gap-2 border-b border-slate-100 py-1 last:border-0">

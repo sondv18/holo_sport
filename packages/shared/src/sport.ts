@@ -23,7 +23,7 @@ export const ITEM_KINDS = ['drink', 'food', 'rental', 'other'] as const;
 export type ItemKind = (typeof ITEM_KINDS)[number];
 export const ITEM_KIND_LABELS: Record<ItemKind, string> = { drink: 'Đồ uống', food: 'Đồ ăn', rental: 'Thuê dụng cụ', other: 'Khác' };
 
-/** Nhãn báo cáo theo ngành cho thuê sân (màn Báo cáo + file Excel). Không dùng chữ của khuôn quán: "đồ ăn uống", "bàn", "món". */
+/** Nhãn theo ngành cho thuê sân (màn Báo cáo, Thanh toán, file Excel). Không dùng chữ của khuôn quán: "đồ ăn uống", "bàn", "món". */
 export const REPORT_LABELS = {
   /** revenue.items: nước, đồ ăn, hàng bán lẻ — không gồm thuê dụng cụ */
   goods: 'Nước & hàng bán',
