@@ -18,4 +18,11 @@ describe('file phát hành', () => {
   it('file giấy phép bên thứ ba ghi tên HOLO Sport', () => {
     expect(read('THIRD_PARTY_LICENSES.txt').split(/\r?\n/)[0]).toMatch(/^HOLO Sport /);
   });
+  it('ví dụ ghim phiên bản ảnh Docker trong deploy/.env.example cùng dòng 0.x của package.json', () => {
+    const ver = JSON.parse(read('package.json')).version as string;
+    const line = read('deploy/.env.example').split(/\r?\n/).find((l) => /ghim cố định/.test(l))!;
+    const ex = [...line.matchAll(/\b(\d+\.\d+(?:\.\d+)?)\b/g)].map((m) => m[1]!);
+    expect(ex.length).toBeGreaterThan(0);
+    for (const v of ex) expect(ver.startsWith(v.split('.').slice(0, 2).join('.'))).toBe(true);
+  });
 });
