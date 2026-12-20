@@ -76,3 +76,9 @@ export function scheduleDailyBackup(ctx: AppContext, opts: BackupOptions, log: (
   t.unref();
   return t;
 }
+
+/** Ngày theo giờ máy chạy phần mềm, dạng yyyymmdd (tên file nhật ký; không dùng toISOString vì đó là giờ UTC). */
+export function localDay(d = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`;
+}

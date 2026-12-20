@@ -17,7 +17,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { Db, LATEST_SCHEMA } from './db/database.ts';
-import { backupOptions, createBackup, scheduleDailyBackup } from './core/backup.ts';
+import { backupOptions, createBackup, scheduleDailyBackup, localDay } from './core/backup.ts';
 import { AppContext, type ServerOptions } from './core/context.ts';
 import { loadMasterKey } from './core/crypto.ts';
 import { randomToken } from './core/ids.ts';
@@ -88,7 +88,7 @@ async function main(): Promise<void> {
 
   const logs = fs.readdirSync(path.join(dataDir, 'logs')).filter((f) => f.endsWith('.log')).sort();
   for (const f of logs.slice(0, Math.max(0, logs.length - 14))) fs.rmSync(path.join(dataDir, 'logs', f), { force: true });
-  const logFile = path.join(dataDir, 'logs', `server-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.log`);
+  const logFile = path.join(dataDir, 'logs', `server-${localDay()}.log`);
 
   const db = new Db(path.join(dataDir, 'sport.db'));
   const backup = backupOptions(dataDir);
