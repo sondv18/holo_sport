@@ -22,7 +22,7 @@ import type { Row } from '../db/database.ts';
 import { badRequest } from '../core/errors.ts';
 import { effectiveQty, pendingQty } from './common.ts';
 import { requirePerm } from './perm.ts';
-import { getShop, shopDay } from './shop.ts';
+import { getShop, shopDay, shopTime } from './shop.ts';
 import { shopTz, timeline } from './play.ts';
 import { listShifts } from './money.ts';
 
@@ -259,8 +259,8 @@ export async function reportXlsx(ctx: AppContext, actor: Actor, from: string, to
     [tr('Thu ngân'), tr('Mở ca'), tr('Đóng ca'), tr('Tiền đầu ca'), tr('Tiền mặt'), tr('Chuyển khoản'), tr('Thẻ'), tr('Tiền mặt phải có'), tr('Tiền mặt đếm được'), tr('Chênh lệch')],
     r.shifts.map((s) => [
       s.userName,
-      new Date(s.openedAt).toISOString(),
-      s.closedAt ? new Date(s.closedAt).toISOString() : '',
+      shopTime(ctx, s.openedAt),
+      s.closedAt ? shopTime(ctx, s.closedAt) : '',
       s.openingCash,
       s.byMethod.cash,
       s.byMethod.transfer,
@@ -280,7 +280,7 @@ export async function reportXlsx(ctx: AppContext, actor: Actor, from: string, to
     invs.map((i) => [
       i.code,
       i.kind === 'adjust' ? tr('Điều chỉnh') : tr('Bán'),
-      new Date(i.created_at).toISOString(),
+      shopTime(ctx, i.created_at),
       i.table_name,
       i.member_name,
       hm(i.play_ms),

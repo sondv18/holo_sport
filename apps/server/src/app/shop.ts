@@ -49,3 +49,14 @@ export function saveShop(ctx: AppContext, actor: Actor, input: z.infer<typeof Sh
   ctx.notify('tables');
   return getShop(ctx);
 }
+
+/** Thời điểm dạng yyyy-mm-dd HH:MM theo múi giờ của cơ sở (file Excel; không dùng toISOString vì đó là giờ UTC). */
+export function fmtShopTime(ms: number, tz?: string): string {
+  const p = new Intl.DateTimeFormat('en-CA', { timeZone: tz || undefined, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(ms);
+  const g = (k: string) => p.find((x) => x.type === k)!.value;
+  return `${g('year')}-${g('month')}-${g('day')} ${g('hour')}:${g('minute')}`;
+}
+
+export function shopTime(ctx: AppContext, ms: number): string {
+  return fmtShopTime(ms, getShop(ctx).timezone || undefined);
+}
