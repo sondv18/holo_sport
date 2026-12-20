@@ -1137,4 +1137,7 @@ export const EN: Record<string, string> = {
   'Sửa mặt hàng': 'Edit item',
   'Tên mặt hàng': 'Item name',
   'Nhóm hàng không tồn tại': 'Category not found',
+
+  // Logo
+  'Trang chủ': 'Home',
 };

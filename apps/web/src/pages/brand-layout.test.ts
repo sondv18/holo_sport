@@ -28,4 +28,10 @@ describe('logo và khung đăng nhập', () => {
     expect(mobile.slice(0, mobile.indexOf('</Link>'))).toMatch(/<Trophy /);
     expect(src).not.toContain('<Link to="/map" className="font-bold">');
   });
+
+  it('logo về trang chủ theo quyền ("/"), không cố định Lịch sân: quầy nước không có quyền xem lịch', () => {
+    const src = readFileSync(new URL('../components/Layout.tsx', import.meta.url), 'utf8');
+    const links = [...src.matchAll(/<Link to="([^"]+)" data-brand="(\w+)"/g)].map((m) => [m[2], m[1]]);
+    expect(links).toEqual([['side', '/'], ['top', '/'], ['mobile', '/']]);
+  });
 });

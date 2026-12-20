@@ -82,7 +82,7 @@ export function Layout({ children }: { children: ReactNode }) {
   );
 
   const brand = (
-    <Link to="/schedule" className="flex items-center gap-2 px-4 py-4" title={t('Lịch sân')}>
+    <Link to="/" data-brand="side" className="flex items-center gap-2 px-4 py-4" title={t('Trang chủ')}>
       <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/15">
         <Trophy size={20} className="text-white" />
       </div>
@@ -96,7 +96,7 @@ export function Layout({ children }: { children: ReactNode }) {
   // Giao diện ngang (máy tính): thanh menu trên cùng thay cho cột trái
   const topBar = (
     <header className="hidden items-center gap-4 print:hidden bg-gradient-to-r from-menu-950 to-menu-900 px-4 text-white shadow-sm lg:flex">
-      <Link to="/schedule" className="flex shrink-0 items-center gap-2 py-2" title={t('Lịch sân')}>
+      <Link to="/" data-brand="top" className="flex shrink-0 items-center gap-2 py-2" title={t('Trang chủ')}>
         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15">
           <Trophy size={18} />
         </div>
@@ -160,7 +160,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <button data-tour="nav-mobile-menu" className="rounded p-2 hover:bg-white/10" onClick={() => setOpen(true)} aria-label={t('Mở menu')}>
             <Menu size={20} />
           </button>
-          <Link to="/schedule" data-brand="mobile" className="flex items-center gap-2 font-bold" title={t('Lịch sân')}>
+          <Link to="/" data-brand="mobile" className="flex items-center gap-2 font-bold" title={t('Trang chủ')}>
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/15">
               <Trophy size={16} />
             </span>
