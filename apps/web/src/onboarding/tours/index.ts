@@ -381,6 +381,42 @@ const debts: TourDef = {
   ],
 };
 
+const members: TourDef = {
+  id: 'members',
+  title: 'Hội viên',
+  screen: 'Hội viên',
+  summary: 'Khách quen được giảm % tiền giờ và % tiền đồ; chọn hội viên khi đặt sân hoặc khi đang chơi.',
+  routes: ['/members'],
+  perms: ['member.manage'],
+  steps: [
+    {
+      target: 'members-add',
+      route: '/members',
+      title: 'Thêm hội viên',
+      body: 'Nhập tên, số điện thoại, mã thẻ và mức ưu đãi: giảm bao nhiêu % tiền giờ sân, bao nhiêu % tiền đồ. Hội viên không còn ưu đãi thì bỏ chọn Đang hoạt động thay vì xóa.',
+      side: 'left',
+    },
+    {
+      target: 'members-search',
+      route: '/members',
+      title: 'Tìm hội viên',
+      body: 'Gõ tên, số điện thoại hoặc mã thẻ để tìm nhanh khi khách gọi đặt sân hoặc đến chơi.',
+      side: 'bottom',
+    },
+    {
+      target: 'members-list',
+      optional: true, // chỉ có khi đã có hội viên
+      title: 'Danh sách hội viên',
+      body: 'Xem mức ưu đãi và số lượt chơi của từng khách. Bấm Sửa để đổi ưu đãi hoặc thông tin.',
+      side: 'top',
+    },
+    {
+      title: 'Áp dụng ưu đãi',
+      body: 'Chọn hội viên khi đặt sân, đặt lịch cố định, hoặc bấm nút Hội viên ở màn sân đang chơi: tiền giờ và tiền đồ được giảm theo mức của hội viên, hiện thành dòng Ưu đãi hội viên khi thanh toán.',
+    },
+  ],
+};
+
 const reports: TourDef = {
   id: 'reports',
   title: 'Báo cáo',
@@ -419,7 +455,7 @@ const reports: TourDef = {
   ],
 };
 
-export const TOURS: TourDef[] = [welcome, welcomeFloor, welcomeBar, shopInfo, venue, menu, schedule, bookings, map, kitchen, serving, shifts, invoices, debts, reports];
+export const TOURS: TourDef[] = [welcome, welcomeFloor, welcomeBar, shopInfo, venue, menu, schedule, bookings, map, kitchen, serving, shifts, invoices, debts, members, reports];
 
 /**
  * Hành trình đầy đủ theo thứ tự nghiệp vụ cơ sở cho thuê sân: chuẩn bị (thông tin cơ sở, sân & giá giờ, nước & dụng cụ)
@@ -432,7 +468,7 @@ export const FULL_JOURNEY: JourneyDef = {
   id: 'journey-full',
   title: 'Hướng dẫn đầy đủ',
   summary: 'Đi lần lượt qua các màn chính, từ cài đặt cơ sở, sân và giá giờ, nước và dụng cụ tới đặt sân, nhận sân, thanh toán và xem báo cáo.',
-  tourIds: ['welcome', 'welcome-floor', 'welcome-bar', 'shop-info', 'venue', 'menu', 'schedule', 'bookings', 'map', 'kitchen', 'serving', 'shifts', 'invoices', 'debts', 'reports'],
+  tourIds: ['welcome', 'welcome-floor', 'welcome-bar', 'shop-info', 'venue', 'menu', 'schedule', 'bookings', 'map', 'kitchen', 'serving', 'shifts', 'invoices', 'debts', 'members', 'reports'],
   autoStartRoles: ['owner'],
 };
 export const JOURNEYS: JourneyDef[] = [FULL_JOURNEY];

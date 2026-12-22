@@ -29,11 +29,11 @@ export default function Members() {
   });
   return (
     <div>
-      <PageHeader title={t('Hội viên')} actions={can('member.manage') && <Button onClick={() => setF(empty())}><Plus size={16} /> {t('Thêm hội viên')}</Button>} />
+      <PageHeader title={t('Hội viên')} actions={can('member.manage') && <Button data-tour="members-add" onClick={() => setF(empty())}><Plus size={16} /> {t('Thêm hội viên')}</Button>} />
       <Card>
-        <Input placeholder={t('Tìm tên, số điện thoại, mã…')} value={q} onChange={(e) => setQ(e.target.value)} className="mb-3 max-w-sm" />
+        <Input placeholder={t('Tìm tên, số điện thoại, mã…')} value={q} onChange={(e) => setQ(e.target.value)} className="mb-3 max-w-sm" data-tour="members-search" />
         {!list.data ? <Loading /> : list.data.length === 0 ? <Empty title={t('Chưa có hội viên')} /> : (
-          <table className="w-full text-sm">
+          <table className="w-full text-sm" data-tour="members-list">
             <thead className="text-left text-slate-500"><tr><th className="py-2">{t('Tên')}</th><th>{t('Điện thoại')}</th><th>{t('Mã')}</th><th>{t('Ưu đãi giờ')}</th><th>{t('Ưu đãi đồ')}</th><th>{t('Lượt chơi')}</th><th /></tr></thead>
             <tbody>
               {list.data.map((m) => (

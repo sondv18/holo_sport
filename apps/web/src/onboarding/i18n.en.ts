@@ -186,6 +186,22 @@ const en: Record<string, string> = {
   'Khoản còn phải thu': 'Amounts still owed',
   'Mỗi dòng là một hóa đơn khách ghi nợ. Khách trả thì bấm "Thu nợ" (một phần hoặc đủ) và chọn hình thức thu.':
     'Each row is an invoice put on account. When the customer pays, click "Collect" (part or all) and choose the payment method.',
+  // Tour: Hội viên
+  'Hội viên': 'Members',
+  'Khách quen được giảm % tiền giờ và % tiền đồ; chọn hội viên khi đặt sân hoặc khi đang chơi.':
+    'Regulars get a percentage off court time and off food and drinks; pick the member when booking or during play.',
+  'Thêm hội viên': 'Add a member',
+  'Nhập tên, số điện thoại, mã thẻ và mức ưu đãi: giảm bao nhiêu % tiền giờ sân, bao nhiêu % tiền đồ. Hội viên không còn ưu đãi thì bỏ chọn Đang hoạt động thay vì xóa.':
+    'Enter the name, phone, card code and discounts: what percentage off court time and off food and drinks. For a member who no longer gets discounts, untick Active instead of deleting.',
+  'Tìm hội viên': 'Find a member',
+  'Gõ tên, số điện thoại hoặc mã thẻ để tìm nhanh khi khách gọi đặt sân hoặc đến chơi.':
+    'Type a name, phone number or card code to find them quickly when they call to book or arrive to play.',
+  'Danh sách hội viên': 'Member list',
+  'Xem mức ưu đãi và số lượt chơi của từng khách. Bấm Sửa để đổi ưu đãi hoặc thông tin.':
+    'See each member\'s discounts and number of visits. Click Edit to change the discounts or details.',
+  'Áp dụng ưu đãi': 'Apply the discount',
+  'Chọn hội viên khi đặt sân, đặt lịch cố định, hoặc bấm nút Hội viên ở màn sân đang chơi: tiền giờ và tiền đồ được giảm theo mức của hội viên, hiện thành dòng Ưu đãi hội viên khi thanh toán.':
+    'Pick the member when booking a court or a recurring slot, or click Member on the court in play: court time and food and drinks are discounted at the member\'s rates, shown as a Member discount line at checkout.',
   // Tour: Báo cáo
   'Báo cáo': 'Reports',
   'Doanh thu, tiền giờ, nước và dụng cụ, công suất sân, khung giờ đông; xuất Excel.':
