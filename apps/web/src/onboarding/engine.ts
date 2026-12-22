@@ -48,6 +48,10 @@ export class TourEngine {
   private excluded: Set<number>[] = [];
   /** Bước chờ mở bản ghi của từng màn (xem gatedSteps). */
   private gated: Set<number>[] = [];
+  /** Bước có điều kiện bị bỏ khỏi tổng lúc vào màn vì phần tử chưa vẽ (màn còn đang tải): hiện ra sau thì tính lại. */
+  private late: Set<number>[] = [];
+  /** Ô "Bước x/y" và nút Tiếp của bước đang hiện, để cập nhật khi tổng đổi. */
+  private pop: { progress: HTMLElement; next: HTMLElement } | null = null;
   private pos: PlanPos | null = null;
   private shownTours = new Set<string>();
   private ctrl: AbortController | null = null;
@@ -88,6 +92,8 @@ export class TourEngine {
       this.steps = steps;
       this.excluded = steps.map(() => new Set<number>());
       this.gated = steps.map((s, i) => gatedSteps(plan.segments[i]!, s));
+      this.late = steps.map(() => new Set<number>());
+      this.pop = null;
       this.pos = null;
       this.shownTours = new Set();
       this.drv = driver({
@@ -190,7 +196,10 @@ export class TourEngine {
     steps.forEach((s, i) => {
       const r = routeAt(tour, steps, i);
       if (this.gated[seg]!.has(i)) return; // chờ mở bản ghi: vẫn tính vào tổng
-      if (s.optional && s.target && r === route && !findTarget(s.target)) this.excluded[seg]!.add(i);
+      if (s.optional && s.target && r === route && !findTarget(s.target)) {
+        this.excluded[seg]!.add(i);
+        this.late[seg]!.add(i);
+      }
       // Bước ở màn chi tiết chưa mở (route kết thúc '/'): chưa tính, nút ghi đúng "Tiếp: <màn kế> →" / "Xong" (HOLO Eat)
       else if (r && r.length > 1 && r !== route && r.endsWith('/') && !routeMatches(r, path)) this.excluded[seg]!.add(i);
     });
@@ -284,6 +293,20 @@ export class TourEngine {
     return nx;
   }
 
+  /** Chữ "Bước x/y" và nút Tiếp của bước đang đứng (tính theo các bước đang được tính vào tổng). */
+  private labels(at: PlanPos): { nextLabel: string; progress: string } {
+    const plan = this.plan!;
+    const lens = this.lens();
+    const nx = this.nextShown(at);
+    const nextLabel = !nx ? ot('Xong') : nx.seg !== at.seg ? ot('Tiếp: {screen} →', { screen: ot(screenName(plan.segments[nx.seg]!)) }) : ot('Tiếp');
+    const c = stepCounter(lens[at.seg]!, this.excluded[at.seg]!, at.step);
+    const progress =
+      plan.segments.length > 1
+        ? ot('Màn {screen}/{screens} · Bước {current}/{total}', { screen: at.seg + 1, screens: plan.segments.length, current: c.current, total: c.total })
+        : ot('Bước {current}/{total}', c);
+    return { nextLabel, progress };
+  }
+
   private show(at: PlanPos, step: TourStep, el: HTMLElement | null, again = false) {
     const d = this.drv;
     const plan = this.plan;
@@ -301,14 +324,8 @@ export class TourEngine {
     });
     if (!again) this.shownTours.add(tour.id);
     const lens = this.lens();
-    const nx = this.nextShown(at);
     const pv = prevPos(lens, at);
-    const nextLabel = !nx ? ot('Xong') : nx.seg !== at.seg ? ot('Tiếp: {screen} →', { screen: ot(screenName(plan.segments[nx.seg]!)) }) : ot('Tiếp');
-    const c = stepCounter(lens[at.seg]!, this.excluded[at.seg]!, at.step);
-    const progress =
-      plan.segments.length > 1
-        ? ot('Màn {screen}/{screens} · Bước {current}/{total}', { screen: at.seg + 1, screens: plan.segments.length, current: c.current, total: c.total })
-        : ot('Bước {current}/{total}', c);
+    const { nextLabel, progress } = this.labels(at);
     document.body.classList.toggle(CENTER_CLASS, !el);
     d.highlight({
       element: el ?? undefined,
@@ -328,6 +345,7 @@ export class TourEngine {
             p.closeButton.setAttribute('aria-label', ot('Đóng'));
             p.progress.textContent = progress;
             p.progress.style.display = 'block';
+            this.pop = { progress: p.progress, next: p.nextButton };
             p.wrapper.dataset.tourStep = `${tour.id}:${at.step}`;
             p.wrapper.dataset.tourScreen = `${at.seg + 1}/${plan.segments.length}`;
             if (!p.footer.querySelector('.holo-tour-skip')) {
@@ -354,6 +372,24 @@ export class TourEngine {
       try {
         if (this.pos !== at || this.ctrl) return;
         if (adv && ((adv.route && routeMatches(adv.route, this.deps.getPath())) || (adv.appear && !!findTarget(adv.appear)))) return void this.go(nextPos(this.lens(), at), 1);
+        // Màn vừa tải xong: bước có điều kiện đã hiện ra thì tính lại vào "Bước x/y" (bấm ❓ khi màn còn đang tải)
+        const late = this.late[at.seg]!;
+        if (late.size) {
+          let changed = false;
+          for (const i of [...late]) {
+            const t = this.steps[at.seg]![i]?.target;
+            if (i > at.step && t && findTarget(t)) {
+              late.delete(i);
+              this.excluded[at.seg]!.delete(i);
+              changed = true;
+            }
+          }
+          if (changed && this.pop?.progress.isConnected) {
+            const l = this.labels(at);
+            this.pop.progress.textContent = l.progress;
+            this.pop.next.textContent = l.nextLabel;
+          }
+        }
         if (el && !el.isConnected && step.target) {
           const again = findTarget(step.target);
           if (again) this.show(at, step, again, true);
