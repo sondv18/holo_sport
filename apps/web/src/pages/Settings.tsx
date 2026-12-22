@@ -4,12 +4,12 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { minToHHMM, hhmmToMin, type BookingPolicy, type ShopDto } from '@sport/shared';
-import { api, errMsg } from '../lib/api.ts';
+import { api, download, errMsg } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
 import { toast, useApp } from '../lib/store.ts';
 import { Appearance } from '../components/Appearance.tsx';
 import { LegalSummary } from '../components/Terms.tsx';
-import { Button, Card, Field, Input, Loading, PageHeader, Select, Tabs, TimeInput } from '../components/ui.tsx';
+import { Button, Card, Field, Input, Loading, PageHeader, Select, Switch, Tabs, TimeInput } from '../components/ui.tsx';
 import { OnboardingSettingsCard } from '../onboarding/index.ts';
 
 type Tab = 'shop' | 'policy' | 'data' | 'appearance' | 'account';
@@ -217,9 +217,72 @@ function DataTab() {
         <p className="mb-3 text-sm text-slate-500">{t('Dùng thử nhanh: tạo 3 cụm sân, 5 bảng giá (ngày thường / cao điểm / cuối tuần), 11 sân bóng đá, cầu lông, pickleball, tennis, nước uống, vợt bóng cho thuê, hội viên và vài lượt đặt mẫu.')}</p>
         <Button variant="outline" onClick={() => void run('demo')} loading={busy === 'demo'}>{t('Tạo dữ liệu mẫu')}</Button>
       </Card>
+      <OrdersExcel />
     </div>
   );
 }
+
+interface OrdersExcelList {
+  enabled: boolean;
+  keep: number;
+  items: { name: string; size: number; createdAt: number }[];
+}
+
+/** Excel đơn hàng hằng ngày: bật / tắt và tải các file đã lưu (5 ngày gần nhất). */
+function OrdersExcel() {
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ['orders-excel'], queryFn: () => api.get<OrdersExcelList>('/orders-excel') });
+  const [busy, setBusy] = useState(false);
+  const toggle = async (enabled: boolean) => {
+    setBusy(true);
+    try {
+      await api.put('/orders-excel', { enabled });
+      await qc.invalidateQueries({ queryKey: ['orders-excel'] });
+      toast(enabled ? t('Đã bật xuất Excel đơn hàng hằng ngày') : t('Đã tắt xuất Excel đơn hàng hằng ngày'));
+    } catch (e) {
+      toast(errMsg(e), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const get = (name: string) => download(`/orders-excel/${encodeURIComponent(name)}/download`, name).catch((e) => toast(errMsg(e), 'error'));
+  const d = q.data;
+  return (
+    <Card title={t('Excel đơn hàng hằng ngày')}>
+      <div className="space-y-3 text-sm">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <div className="font-medium">{t('Xuất Excel danh sách đơn hàng mỗi ngày')}</div>
+            <div className="text-slate-500">
+              {t('Sau mỗi ngày, tự lưu file Excel các phiếu thanh toán sân và khoản thu chi của ngày đó cạnh bản sao lưu. Giữ 5 bản gần nhất. Mở được bằng Excel hoặc Google Sheets mà không cần phần mềm.')}
+            </div>
+          </div>
+          {d && <Switch checked={d.enabled} disabled={busy} onChange={(v) => void toggle(v)} label={t('Xuất Excel danh sách đơn hàng mỗi ngày')} />}
+        </div>
+        {!d ? (
+          <Loading />
+        ) : d.items.length === 0 ? (
+          <div className="text-slate-500">{d.enabled ? t('Chưa có file nào. File đầu tiên được tạo sau khi hết ngày bán.') : t('Đang tắt')}</div>
+        ) : (
+          <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 dark:divide-slate-800 dark:border-slate-700">
+            {d.items.map((f) => (
+              <li key={f.name} className="flex items-center justify-between gap-2 px-3 py-2">
+                <span className="font-mono text-xs">{f.name}</span>
+                <span className="flex items-center gap-3">
+                  <span className="text-xs text-slate-500">{Math.max(1, Math.round(f.size / 1024))} KB</span>
+                  <Button variant="outline" onClick={() => void get(f.name)}>
+                    {t('Tải về')}
+                  </Button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </Card>
+  );
+}
+
 
 const POLICY_FIELDS: { k: keyof BookingPolicy; label: string; hint: string }[] = [
   { k: 'slotMinutes', label: 'Bước lịch (phút)', hint: '15, 30 hoặc 60. Giờ bắt đầu và thời lượng đặt theo bước này.' },

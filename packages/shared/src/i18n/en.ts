@@ -1143,4 +1143,16 @@ export const EN: Record<string, string> = {
 
   // Ô giờ 24h
   'Phút': 'Minute',
+
+  // Excel đơn hàng hằng ngày (Cài đặt › Dữ liệu)
+  'Excel đơn hàng hằng ngày': 'Daily orders Excel',
+  'Xuất Excel danh sách đơn hàng mỗi ngày': 'Export the order list to Excel every day',
+  'Sau mỗi ngày, tự lưu file Excel các phiếu thanh toán sân và khoản thu chi của ngày đó cạnh bản sao lưu. Giữ 5 bản gần nhất. Mở được bằng Excel hoặc Google Sheets mà không cần phần mềm.':
+    "After each day, an Excel file of that day's court payment slips and cash movements is saved next to the backups. The 5 most recent are kept. It opens in Excel or Google Sheets without this software.",
+  'Chưa có file nào. File đầu tiên được tạo sau khi hết ngày bán.': 'No files yet. The first file is created after the business day ends.',
+  'Đã bật xuất Excel đơn hàng hằng ngày': 'Daily orders Excel turned on',
+  'Đã tắt xuất Excel đơn hàng hằng ngày': 'Daily orders Excel turned off',
+  'Tải về': 'Download',
+  'Đang tắt': 'Off',
+  'Tên file không hợp lệ': 'Invalid file name',
 };

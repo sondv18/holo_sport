@@ -18,6 +18,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { Db, LATEST_SCHEMA } from './db/database.ts';
 import { backupOptions, createBackup, scheduleDailyBackup, localDay } from './core/backup.ts';
+import { scheduleDailyOrdersExcel } from './app/ordersExcel.ts';
 import { AppContext, type ServerOptions } from './core/context.ts';
 import { loadMasterKey } from './core/crypto.ts';
 import { randomToken } from './core/ids.ts';
@@ -127,9 +128,11 @@ async function main(): Promise<void> {
   }
 
   const backupTimer = scheduleDailyBackup(ctx, backup, (msg, err) => (err ? app.log.error(err, msg) : app.log.info(msg)));
+  const excelTimer = scheduleDailyOrdersExcel(ctx, (msg, err) => (err ? app.log.error(err, msg) : app.log.info(msg)));
 
   const shutdown = async () => {
     clearInterval(backupTimer);
+    clearInterval(excelTimer);
     try {
       await app.close();
     } finally {
