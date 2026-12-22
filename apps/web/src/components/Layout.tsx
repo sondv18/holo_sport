@@ -8,6 +8,7 @@ import { t } from '../lib/i18n.ts';
 import { toast, useApp } from '../lib/store.ts';
 import { cx } from './ui.tsx';
 import { LangSwitch } from './LangSwitch.tsx';
+import { UpdateNotice } from './UpdateNotice.tsx';
 
 export function Layout({ children }: { children: ReactNode }) {
   const me = useApp((s) => s.me)!;
@@ -175,6 +176,7 @@ export function Layout({ children }: { children: ReactNode }) {
         )}
         <main className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 print:overflow-visible print:p-0">
           <div className={cx('mx-auto', wide ? 'max-w-[1800px]' : 'max-w-6xl')}>
+            <UpdateNotice />
             {children}
             {version && (
               <div className="mt-8 pb-1 text-center text-xs text-slate-400 print:hidden">

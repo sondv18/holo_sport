@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Bộ cài HOLO Sport - cài theo người dùng (không cần quyền Administrator)
-; Build: makensis /DVERSION=0.1.5 /DSRCDIR=..\release\SportHoloAI /DOUTFILE=..\release\SportHoloAI-0.1.5-Setup.exe SportHoloAI.nsi
+; Build: makensis /DVERSION=0.1.6 /DSRCDIR=..\release\SportHoloAI /DOUTFILE=..\release\SportHoloAI-0.1.6-Setup.exe SportHoloAI.nsi
 Unicode true
 ManifestDPIAware true
 RequestExecutionLevel user

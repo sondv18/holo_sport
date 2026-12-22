@@ -74,6 +74,7 @@ import { requirePerm } from '../app/perm.ts';
 import { reqLang, SESSION_COOKIE } from './app.ts';
 import { backupOptions, createBackup, listBackups } from '../core/backup.ts';
 import * as ordersExcel from '../app/ordersExcel.ts';
+import { checkForUpdate } from '../app/updateCheck.ts';
 
 const actorOf = (req: FastifyRequest): Actor => {
   if (!req.actor) throw unauthorized();
@@ -113,6 +114,11 @@ export async function registerRoutes(app: FastifyInstance, ctx: AppContext): Pro
       });
     }, 100);
     return reply;
+  });
+  // Có bản phát hành mới hơn không (chỉ báo, không tự tải).
+  app.get(`${P}/system/update-check`, async (req) => {
+    actorOf(req);
+    return checkForUpdate(ctx);
   });
   // Mở trang hiện tại trong trình duyệt mặc định (chỉ bản chạy trên máy, chỉ từ chính máy đó).
   app.post(`${P}/system/open-browser`, async (req) => {
