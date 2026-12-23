@@ -325,7 +325,7 @@ export function pay(ctx: AppContext, actor: Actor, i: z.infer<typeof PayInput>):
     if (bk && !customerPhone) customerPhone = bk.phone;
     if (!customerName && bill.memberName) customerName = bill.memberName;
     if (paid < due) {
-      if (!i.allowDebt) throw badRequest(`Khách trả thiếu ${due - paid}đ`);
+      if (!i.allowDebt) throw badRequest(`Khách trả thiếu ${(due - paid).toLocaleString('vi-VN')}đ`);
       requirePerm(actor, 'payment.debt');
       if (!customerName || customerName === 'Khách vãng lai') throw badRequest('Ghi nợ cần tên khách');
       if (i.debtReason.trim().length < 3) throw badRequest('Nhập lý do ghi nợ (tối thiểu 3 ký tự)');
@@ -555,7 +555,7 @@ export function collectDebt(ctx: AppContext, actor: Actor, invoiceId: string, i:
     const inv = ctx.db.get<Row>('SELECT * FROM invoices WHERE id = ?', invoiceId);
     if (!inv || inv.debt_amount <= 0) throw notFound('Khoản nợ');
     const d = debtRow(ctx, inv);
-    if (i.amount > d.remaining) throw badRequest(`Thu vượt số còn nợ (${d.remaining}đ)`);
+    if (i.amount > d.remaining) throw badRequest(`Thu vượt số còn nợ (${d.remaining.toLocaleString('vi-VN')}đ)`);
     const shiftId = shiftFor(ctx, actor);
     ctx.db.run(
       'INSERT INTO payments(id, kind, session_id, booking_id, invoice_id, method, amount, payer, note, client_key, shift_id, user_id, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
