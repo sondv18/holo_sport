@@ -14,9 +14,14 @@ export const isLang = (v: unknown): v is Lang => v === 'vi' || v === 'en';
 
 const DICTS: Record<Exclude<Lang, 'vi'>, Record<string, string>> = { en: EN };
 
+/** Ngày kiểu máy 2026-12-24 nằm trong câu hiển thị thành 24/12/2026; mã phiếu có dấu nối và chữ khác giữ nguyên. */
+export function viDates(text: string | number | null | undefined): string {
+  return String(text ?? '').replace(/(?<![\w-])(\d{4})-(\d\d)-(\d\d)(?![\w-])/g, '$3/$2/$1');
+}
+
 function fill(s: string, params?: Record<string, string | number>): string {
   if (!params) return s;
-  return s.replace(/\{(\w+)\}/g, (m, k: string) => (k in params ? String(params[k]) : m));
+  return s.replace(/\{(\w+)\}/g, (m, k: string) => (k in params ? viDates(params[k]) : m));
 }
 
 // Tiếng Anh: tham số bằng 1 thì danh từ đứng ngay sau ở số ít ("1 order", không "1 orders"; "1 entry", "1 box"),
@@ -82,7 +87,7 @@ function templates(lang: Exclude<Lang, 'vi'>): Tpl[] {
 
 /** Dịch một câu đã hoàn chỉnh (không biết khóa gốc): khớp nguyên văn, rồi khớp mẫu {x}, rồi dịch từng vế "A: B" / "A. B". */
 export function translateMessage(lang: Lang, msg: string): string {
-  if (lang === 'vi' || !msg) return msg;
+  if (lang === 'vi' || !msg) return viDates(msg);
   const dict = DICTS[lang];
   const exact = dict[msg];
   if (exact !== undefined) return exact;
@@ -100,7 +105,7 @@ export function translateMessage(lang: Lang, msg: string): string {
     const head = dict[sep[1]!] ?? dict[sep[1]! + '.']!.replace(/\.$/, '');
     return head + sep[2] + translateMessage(lang, sep[3]!);
   }
-  return msg;
+  return viDates(msg);
 }
 
 /** Số khóa có bản dịch (dùng cho kiểm thử). */

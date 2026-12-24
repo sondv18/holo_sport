@@ -167,3 +167,37 @@ body {
     color: oklch(55% 0.03 256);
   }
 }
+
+/* Điện thoại: bảng nhiều cột giữ bề rộng đọc được và cuộn ngang trong khung, không ép chữ xuống từng dòng. */
+@media screen and (max-width: 640px) {
+  :has(> table.w-full) {
+    overflow-x: auto;
+  }
+  table.w-full > thead th {
+    white-space: nowrap;
+    padding-right: 0.75rem;
+  }
+  table.w-full:has(> thead) td {
+    min-width: 5.5rem;
+    padding-right: 0.75rem;
+  }
+  table.w-full:has(> thead) td:has(> input[type='checkbox'], > button:only-child) {
+    min-width: 0;
+  }
+}
+
+/* Điện thoại: thẻ trong lưới co theo màn hình, không bị nội dung dài đẩy tràn mép phải. */
+@layer base {
+  @media screen and (max-width: 640px) {
+    .grid > * {
+      min-width: 0;
+    }
+  }
+}
+
+/* Điện thoại: bảng không tiêu đề nhưng từ 6 cột trở lên cũng giữ bề rộng ô và cuộn ngang. */
+@media screen and (max-width: 640px) {
+  table.w-full:not(:has(> thead)) tr:has(> td:nth-child(6)) > td:not(:has(> button:only-child)):not(:empty) {
+    min-width: 5rem;
+  }
+}
