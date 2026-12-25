@@ -47,6 +47,10 @@ export class RateLimiter {
   success(key: string): void {
     this.fails.delete(key);
   }
+  /** Mở khóa tất cả (sau khi đặt lại mật khẩu ngay trên máy cài). */
+  clear(): void {
+    this.fails.clear();
+  }
 }
 
 /** So sánh chuỗi bí mật không lộ thời gian (mã khởi tạo, token). */

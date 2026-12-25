@@ -95,3 +95,13 @@ Rồi đặt `SP_IMAGE=holo-sport` và `SP_VERSION=latest` trong `.env`.
 - Cần mã khởi tạo để tạo tài khoản chủ đầu tiên.
 - Thông tin nhạy cảm mã hóa AES-256-GCM, không trả về trình duyệt.
 - Tiến trình chạy bằng người dùng thường (`node`), không phải root.
+
+## Quên mật khẩu chủ hoặc quản trị
+
+Trên máy chủ, vào thư mục cài đặt rồi chạy:
+
+```bash
+docker compose exec app node server/main.cjs reset-password
+```
+
+Lệnh in ra mật khẩu tạm. Đăng nhập bằng mật khẩu này rồi đổi ngay. Có nhiều tài khoản thì thêm tên đăng nhập ở cuối lệnh. Dữ liệu giữ nguyên.

@@ -176,6 +176,7 @@ namespace SportHoloAI
             menu.Items.Add("Sao chép địa chỉ", null, delegate { CopyAddress(); });
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add("Sao lưu ngay", null, delegate { BackupNow(); });
+            menu.Items.Add("Đặt lại mật khẩu", null, delegate { ResetPassword(); });
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add("Mở thư mục dữ liệu", null, delegate { Process.Start("explorer.exe", "\"" + paths.DataDir + "\""); });
             menu.Items.Add("Mở thư mục sao lưu", null, delegate { OpenBackups(); });
@@ -458,6 +459,92 @@ namespace SportHoloAI
             });
         }
 
+        // Chủ quên mật khẩu: đặt mật khẩu mới ngay trên máy này. Dữ liệu giữ nguyên.
+        private bool resetOpen;
+        private void ResetPassword()
+        {
+            if (resetOpen) return;
+            if (port <= 0)
+            {
+                tray.ShowBalloonTip(2000, "HOLO Sport", "Đang khởi động, vui lòng chờ…", ToolTipIcon.Info);
+                return;
+            }
+            resetOpen = true;
+            try
+            {
+                List<string[]> accounts = new List<string[]>();
+                foreach (string line in LocalApi("GET", "accounts", null).Split('\n'))
+                {
+                    string[] c = line.Split('\t');
+                    if (c.Length == 2 && c[0].Length > 0) accounts.Add(c);
+                }
+                if (accounts.Count == 0)
+                {
+                    MessageBox.Show("Chưa có tài khoản nào. Hãy mở phần mềm để thiết lập lần đầu.", "HOLO Sport", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+                using (ResetPasswordForm f = new ResetPasswordForm("HOLO Sport", tray.Icon, accounts, delegate (string user, string pass)
+                {
+                    LocalApi("POST", "reset-password", "{\"username\":" + JsonText(user) + ",\"password\":" + JsonText(pass) + "}");
+                }))
+                {
+                    f.ShowDialog();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Không đặt lại được mật khẩu: " + ex.Message, "HOLO Sport", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                resetOpen = false;
+            }
+        }
+
+        private static string JsonText(string s)
+        {
+            StringBuilder b = new StringBuilder("\"");
+            foreach (char c in s)
+            {
+                if (c < 32 || c > 126 || c == '"' || c == '\\') b.Append("\\u" + ((int)c).ToString("x4"));
+                else b.Append(c);
+            }
+            return b.Append('"').ToString();
+        }
+
+        private string LocalApi(string method, string path, string json)
+        {
+            HttpWebRequest r = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + port + "/api/v1/launcher/" + path);
+            r.Method = method;
+            r.Timeout = 10000;
+            r.Proxy = null;
+            r.Headers["X-Launcher-Token"] = Paths.ReadToken(paths);
+            try
+            {
+                if (json != null)
+                {
+                    byte[] body = Encoding.UTF8.GetBytes(json);
+                    r.ContentType = "application/json";
+                    r.ContentLength = body.Length;
+                    using (Stream s = r.GetRequestStream()) s.Write(body, 0, body.Length);
+                }
+                using (HttpWebResponse res = (HttpWebResponse)r.GetResponse())
+                using (StreamReader sr = new StreamReader(res.GetResponseStream(), Encoding.UTF8))
+                {
+                    return sr.ReadToEnd();
+                }
+            }
+            catch (WebException ex)
+            {
+                if (ex.Response == null) throw;
+                using (StreamReader sr = new StreamReader(ex.Response.GetResponseStream(), Encoding.UTF8))
+                {
+                    Match m = Regex.Match(sr.ReadToEnd(), "\"message\":\"([^\"]+)\"");
+                    throw new Exception(m.Success ? m.Groups[1].Value : ex.Message);
+                }
+            }
+        }
+
         private void Exit()
         {
             if (exiting) return;
@@ -478,6 +565,101 @@ namespace SportHoloAI
             tray.Visible = false;
             tray.Dispose();
             ExitThread();
+        }
+    }
+    internal delegate void SavePassword(string username, string password);
+
+    /// <summary>Hộp thoại đặt lại mật khẩu tài khoản chủ / quản trị.</summary>
+    internal sealed class ResetPasswordForm : Form
+    {
+        private readonly ComboBox account = new ComboBox();
+        private readonly TextBox pass = new TextBox();
+        private readonly TextBox again = new TextBox();
+        private readonly Label error = new Label();
+        private readonly Button ok = new Button();
+        private readonly List<string[]> accounts;
+        private readonly string title;
+        private readonly SavePassword save;
+
+        public ResetPasswordForm(string appName, Icon icon, List<string[]> list, SavePassword onSave)
+        {
+            title = appName;
+            accounts = list;
+            save = onSave;
+            SuspendLayout();
+            AutoScaleDimensions = new SizeF(96f, 96f);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            Font = new Font("Segoe UI", 9.75f);
+            Text = "Đặt lại mật khẩu - " + appName;
+            Icon = icon;
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false;
+            MinimizeBox = false;
+            StartPosition = FormStartPosition.CenterScreen;
+            TopMost = true;
+            ClientSize = new Size(420, 356);
+
+            Add(new Label(), "Đặt mật khẩu mới cho tài khoản chủ hoặc quản trị. Dữ liệu giữ nguyên, các thiết bị đang đăng nhập tài khoản này sẽ bị đăng xuất.", 16, 12, 388, 58);
+            Add(new Label(), "Tên đăng nhập", 16, 74, 388, 20);
+            Add(account, "", 16, 96, 388, 26);
+            account.DropDownStyle = ComboBoxStyle.DropDownList;
+            foreach (string[] a in accounts) account.Items.Add(a[0] + "  (" + a[1] + ")");
+            account.SelectedIndex = 0;
+            Add(new Label(), "Mật khẩu mới (ít nhất 8 ký tự)", 16, 130, 388, 20);
+            Add(pass, "", 16, 152, 388, 26);
+            Add(new Label(), "Nhập lại mật khẩu mới", 16, 186, 388, 20);
+            Add(again, "", 16, 208, 388, 26);
+            pass.UseSystemPasswordChar = true;
+            again.UseSystemPasswordChar = true;
+            pass.MaxLength = 128;
+            again.MaxLength = 128;
+            CheckBox show = new CheckBox();
+            Add(show, "Hiện mật khẩu", 16, 240, 388, 24);
+            show.CheckedChanged += delegate
+            {
+                pass.UseSystemPasswordChar = !show.Checked;
+                again.UseSystemPasswordChar = !show.Checked;
+            };
+            error.ForeColor = Color.FromArgb(185, 28, 28);
+            Add(error, "", 16, 268, 388, 38);
+            Add(ok, "Đặt lại mật khẩu", 164, 312, 150, 32);
+            ok.Click += delegate { Save(); };
+            Button cancel = new Button();
+            Add(cancel, "Đóng", 322, 312, 82, 32);
+            cancel.DialogResult = DialogResult.Cancel;
+            AcceptButton = ok;
+            CancelButton = cancel;
+            ResumeLayout(false);
+            PerformLayout();
+            Shown += delegate { Activate(); pass.Focus(); };
+        }
+
+        private void Add(Control c, string text, int x, int y, int w, int h)
+        {
+            c.Text = text;
+            c.SetBounds(x, y, w, h);
+            Controls.Add(c);
+        }
+
+        private void Save()
+        {
+            error.Text = "";
+            if (pass.Text.Length < 8) { error.Text = "Mật khẩu mới phải có ít nhất 8 ký tự."; pass.Focus(); return; }
+            if (pass.Text != again.Text) { error.Text = "Hai lần nhập mật khẩu không giống nhau."; again.Focus(); return; }
+            string user = accounts[account.SelectedIndex][0];
+            ok.Enabled = false;
+            try
+            {
+                save(user, pass.Text);
+            }
+            catch (Exception ex)
+            {
+                error.Text = "Không đặt lại được: " + ex.Message;
+                ok.Enabled = true;
+                return;
+            }
+            MessageBox.Show(this, "Đã đặt lại mật khẩu cho tài khoản " + user + ".\nHãy đăng nhập bằng mật khẩu mới.", title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            DialogResult = DialogResult.OK;
         }
     }
 }

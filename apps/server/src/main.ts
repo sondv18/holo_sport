@@ -24,6 +24,7 @@ import { loadMasterKey } from './core/crypto.ts';
 import { randomToken } from './core/ids.ts';
 import { buildApp } from './http/app.ts';
 import { isSetupDone } from './app/auth.ts';
+import { resetPasswordCli } from './app/recovery.ts';
 
 declare const __APP_VERSION__: string;
 const VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.0-dev';
@@ -68,6 +69,11 @@ function serverOptions(dataDir: string, setupDone: boolean): ServerOptions | nul
 
 async function main(): Promise<void> {
   const dataDir = path.resolve(process.env.SP_DATA_DIR ?? defaultDataDir());
+  // Chủ quên mật khẩu: node server/main.cjs reset-password [tên đăng nhập]
+  if (process.argv[2] === 'reset-password') {
+    process.exitCode = resetPasswordCli(dataDir, 'sport.db', process.argv[3]);
+    return;
+  }
   fs.mkdirSync(path.join(dataDir, 'logs'), { recursive: true });
   const webDir = process.env.SP_WEB_DIR ? path.resolve(process.env.SP_WEB_DIR) : path.join(path.dirname(process.argv[1] ?? '.'), '..', 'web');
 

@@ -1158,4 +1158,11 @@ export const EN: Record<string, string> = {
   'Có phiên bản mới {v}.': 'Version {v} is available.',
   'Xem và tải về': 'View and download',
   'Ẩn thông báo phiên bản này': 'Hide this version notice',
+  'Quên mật khẩu?': 'Forgot password?',
+  'Tài khoản nhân viên: nhờ chủ hoặc người quản trị đặt mật khẩu mới trong phần quản lý tài khoản.': 'Staff account: ask the owner or administrator to set a new password in account management.',
+  'Tài khoản chủ hoặc quản trị: trên máy cài {app}, bấm chuột phải biểu tượng {app} cạnh đồng hồ Windows, chọn Đặt lại mật khẩu.': 'Owner or administrator account: on the computer where {app} is installed, right-click the {app} icon next to the Windows clock and choose Đặt lại mật khẩu (Reset password).',
+  'Tài khoản chủ hoặc quản trị: trên máy chủ, vào thư mục cài đặt rồi chạy lệnh:': 'Owner or administrator account: on the server, go to the install folder and run:',
+  'Dữ liệu giữ nguyên, không cần cài lại phần mềm.': 'Your data stays intact; there is no need to reinstall.',
+  'Mật khẩu mới phải từ 8 đến 128 ký tự': 'The new password must be 8 to 128 characters',
+  'Không có tài khoản chủ hoặc quản trị với tên đăng nhập này': 'There is no owner or administrator account with this username',
 };
