@@ -32,6 +32,10 @@ export interface AppOptions {
   server?: ServerOptions | null;
   /** Bản chạy trên máy Windows: token để launcher (biểu tượng khay) gọi sao lưu / tắt máy chủ. */
   launcherToken?: string | null;
+  /** Launcher mở được bộ cài mới (bản cài Windows, không phải portable/máy chủ). */
+  selfUpdate?: boolean;
+  /** Kết thúc tiến trình sau khi trả lời (test thay bằng hàm giả). */
+  exit?: (code: number) => void;
 }
 
 export class AppContext {

@@ -25,6 +25,7 @@ import { randomToken } from './core/ids.ts';
 import { buildApp } from './http/app.ts';
 import { isSetupDone } from './app/auth.ts';
 import { resetPasswordCli } from './app/recovery.ts';
+import { cleanUpdates } from './app/selfUpdate.ts';
 
 declare const __APP_VERSION__: string;
 const VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.0-dev';
@@ -105,7 +106,10 @@ async function main(): Promise<void> {
   const applied = db.migrate();
   const server = serverOptions(dataDir, !!db.get('SELECT 1 FROM users LIMIT 1'));
   const launcherToken = server ? null : randomToken();
+  // Launcher của bản cài Windows đặt SP_SELF_UPDATE=1; bản portable, máy chủ, chạy tay thì không
+  const selfUpdate = !server && process.platform === 'win32' && process.env.SP_SELF_UPDATE === '1';
   const ctx = new AppContext(db, {
+    selfUpdate,
     launcherToken,
     dataDir,
     version: VERSION,
@@ -113,6 +117,7 @@ async function main(): Promise<void> {
     server,
     masterKey: loadMasterKey(dataDir, process.env.SP_SECRET),
   });
+  if (!server) cleanUpdates(ctx);
 
   const lan = !server && process.env.SP_ALLOW_LAN === '1';
   const host = server ? (process.env.SP_HOST ?? '0.0.0.0') : lan ? '0.0.0.0' : '127.0.0.1';

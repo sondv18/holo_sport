@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Kiểm tra bản mới trên trang phát hành GitHub (chỉ hỏi số phiên bản, không gửi dữ liệu, không tự tải / tự cài).
+// Kiểm tra bản mới trên trang phát hành GitHub (chỉ hỏi số phiên bản, không gửi dữ liệu). Tải và cài khi người dùng bấm: selfUpdate.ts.
 import type { AppContext } from '../core/context.ts';
+import { pickSetup } from './selfUpdate.ts';
 
 /** Kho mã để kiểm tra bản mới, dạng "owner/repo". Đặt SP_UPDATE_REPO rỗng để tắt. */
 export const UPDATE_REPO = process.env.SP_UPDATE_REPO ?? 'sondv18/holo_sport';
@@ -11,6 +12,8 @@ export interface UpdateInfo {
   latest?: string;
   url?: string;
   newer: boolean;
+  /** Bấm Cập nhật ngay được (bản cài Windows và bản phát hành có bộ cài hợp lệ). */
+  canInstall?: boolean;
 }
 
 const OK_MS = 6 * 3600_000;
@@ -39,8 +42,9 @@ export async function checkForUpdate(ctx: Pick<AppContext, 'opts'>, force = fals
       signal: AbortSignal.timeout(8000),
     });
     if (res.ok) {
-      const latest = ((await res.json()) as { tag_name: string }).tag_name.replace(/^v/, '');
-      data = { ...data, latest, url: `https://github.com/${UPDATE_REPO}/releases/latest`, newer: compareVersions(latest, current) > 0 };
+      const rel = (await res.json()) as { tag_name: string; assets?: unknown };
+      const latest = rel.tag_name.replace(/^v/, '');
+      data = { ...data, latest, url: `https://github.com/${UPDATE_REPO}/releases/latest`, newer: compareVersions(latest, current) > 0, canInstall: !!ctx.opts.selfUpdate && !!pickSetup(rel) };
       ttl = OK_MS;
     }
   } catch {

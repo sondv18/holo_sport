@@ -10,6 +10,8 @@ HOLO Sport - HƯỚNG DẪN NHANH (bản chạy trên máy Windows)
      điện thoại, máy tính bảng ở sân cùng dùng thì bật truy cập qua Wi-Fi
      (mạng LAN), hoặc cài bản máy chủ (VPS), xem docs/04-cai-dat-vps.md.
    - Lần đầu: tạo tài khoản chủ sân.
+   - Có bản mới: phần mềm hiện thông báo, chủ bấm Cập nhật ngay. Phần mềm tự tải,
+     sao lưu rồi mở bộ cài. Dữ liệu giữ nguyên. Cần có mạng.
 
 2. BẮT ĐẦU
    - Cài đặt > Thông tin cơ sở: tên cơ sở, địa chỉ, số điện thoại.

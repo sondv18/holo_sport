@@ -6,6 +6,7 @@ import { X } from 'lucide-react';
 import { api } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
 import { useApp } from '../lib/store.ts';
+import { UpdateButton, type UpdateCheck } from './UpdateButton.tsx';
 
 const KEY = 'holo_update_hidden';
 const readHidden = () => {
@@ -21,7 +22,7 @@ export function UpdateNotice() {
   const [hidden, setHidden] = useState(readHidden);
   const q = useQuery({
     queryKey: ['update-check'],
-    queryFn: () => api.get<{ newer: boolean; latest?: string; url?: string }>('/system/update-check'),
+    queryFn: () => api.get<UpdateCheck>('/system/update-check'),
     enabled: owner,
     staleTime: 6 * 3600_000,
     retry: false,
@@ -43,6 +44,7 @@ export function UpdateNotice() {
         <a href={u.url} target="_blank" rel="noopener noreferrer" className="font-semibold underline">
           {t('Xem và tải về')}
         </a>
+        <UpdateButton info={u} />
       </span>
       <button type="button" onClick={hide} className="rounded p-1 hover:bg-amber-100" aria-label={t('Ẩn thông báo phiên bản này')} title={t('Ẩn thông báo phiên bản này')}>
         <X size={16} />
